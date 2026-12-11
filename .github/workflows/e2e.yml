@@ -46,8 +46,8 @@ jobs:
           SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           DATABASE_URL: ${{ secrets.TEST_DATABASE_URL }}
           DATABASE_SSL: 'true'
+          # Sem PORT: o Next também lê essa variável. API usa 3001 e web usa 3000 por padrão.
           APP_ENV: development
-          PORT: '3001'
           FRONTEND_URL: http://localhost:3000
           # Valores de mentira: o login não chama esses serviços.
           GROQ_API_KEY: ci-placeholder
