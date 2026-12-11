@@ -73,13 +73,11 @@ Apenas os **nomes**. Os valores ficam em arquivos `.env` locais (não versionado
 
 ## Testes
 
-Hoje o projeto **não tem testes automatizados funcionando** e **não tem CI**:
-
+- `apps/web`: 1 teste e2e com Playwright (`apps/web/e2e/`), que faz login e confere a home. Rode com `npm run test:e2e` (detalhes e variáveis no [`AGENTS.md`](AGENTS.md)).
+- CI: o GitHub Actions (`.github/workflows/e2e.yml`) roda esse teste em PRs para `develop`.
 - `apps/api`: há configuração do Jest, mas nenhum script `test` no `package.json`. Existe um único teste e2e (`apps/api/test/app.e2e-spec.ts`) que espera `Hello World!` em `/` e provavelmente está desatualizado.
-- `apps/web`: sem testes.
-- Não existe a pasta `.github` (sem workflows).
 
-A validação atual é manual, mais `npm run lint` e `npm run db:check`.
+Além disso, a validação é manual, mais `npm run lint` e `npm run db:check`.
 
 ## Estrutura do projeto
 

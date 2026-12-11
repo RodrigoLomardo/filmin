@@ -9,7 +9,7 @@ Regras para agentes de IA (e pessoas) neste repositório. Para detalhes, leia o
 - `npm run dev`: sobe web (:3000) e api (:3001)
 - `npm run lint`: rodar antes de abrir PR
 - `npm run db:check`: rodar antes de PR que tenha migration
-- Não há testes automatizados nem CI hoje (veja o README).
+- `npm run test:e2e`: teste e2e com Playwright (veja a seção Testes)
 
 ## Convenções de código
 
@@ -44,3 +44,13 @@ Regras para agentes de IA (e pessoas) neste repositório. Para detalhes, leia o
 
 - Branch a partir de `develop`, no formato `tipo/numero-descricao` (ex.: `docs/21-readme-agents`)
 - PR para `develop`; nunca push direto na `main`
+
+## Testes
+
+- Há 1 teste e2e (Playwright) em `apps/web/e2e/`: faz login com um usuário de teste e confere que a home carrega.
+- **Local:** preencha `apps/web/.env` e `apps/api/.env`, suba `npm run dev`, instale o navegador uma vez (`npx playwright install chromium`, dentro de `apps/web`) e rode `USER_TEST_EMAIL=... USER_TEST_PASSWORD=... npm run test:e2e`.
+- **Actions:** o workflow `.github/workflows/e2e.yml` roda em PR para `develop` (só PRs do próprio repositório). Relatório HTML, screenshot, vídeo e trace ficam como artefato por 7 dias, só quando o teste falha.
+- O usuário de teste é uma conta fixa que já existe no Supabase de testes e precisa ter um grupo Solo. Não crie nem apague contas e dados nesse banco; o CI não roda migrations nem seed.
+- Segredos usados (só os nomes): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `USER_TEST_EMAIL`, `USER_TEST_PASSWORD`, `TEST_DATABASE_URL`.
+- O trace pode guardar o que foi digitado no login: use só conta descartável de testes. Nunca use segredos de produção no CI.
+- Mudança na pasta `.github` exige aprovação explícita do usuário. Não use `pull_request_target`.
