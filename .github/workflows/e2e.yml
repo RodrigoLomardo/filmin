@@ -66,16 +66,20 @@ jobs:
       - name: Esperar web e API
         run: |
           wait_for() {
+            code=000
             for i in $(seq 1 60); do
-              if curl -fsS -o /dev/null "$1"; then
+              code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$1" || true)
+              if [ "$code" = "200" ]; then
                 echo "OK: $1"
                 return 0
               fi
               sleep 5
             done
-            echo "::error::Tempo esgotado esperando $1"
             echo "---- log do app (últimas 100 linhas) ----"
             tail -n 100 "$RUNNER_TEMP/app.log"
+            # Anotação pública com o essencial, já que o log do job exige login para ser lido.
+            resumo=$(tail -n 30 "$RUNNER_TEMP/app.log" | cut -c1-300 | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/ | /g')
+            echo "::error::Tempo esgotado esperando $1 (último HTTP: $code). Fim do log: $resumo"
             return 1
           }
           wait_for http://localhost:3001/health
