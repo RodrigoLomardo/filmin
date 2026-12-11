@@ -24,7 +24,7 @@ test('login com usuário de teste chega à home', async ({ page }) => {
   await expect(page).not.toHaveURL(/\/onboarding/);
 
   // A home tem splash: aguarda o botão do menu.
-  await expect(page.getByRole('button', { name: 'Abrir menu' })).toBeVisible({
-    timeout: 30_000,
+  await expect(page.getByRole('button', { name: 'Botao que nao existe (falha forcada)' })).toBeVisible({
+    timeout: 5_000,
   });
 });
