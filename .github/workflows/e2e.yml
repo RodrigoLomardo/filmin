@@ -65,6 +65,10 @@ jobs:
 
       - name: Esperar web e API
         run: |
+          # Diagnóstico seguro: só palavras-chave conhecidas, nunca o texto bruto do log.
+          diagnostico() {
+            grep -oE 'EADDRINUSE|ECONNREFUSED|ENOTFOUND|ETIMEDOUT|ECONNRESET|EAI_AGAIN|Nest application successfully started|Ready in|Unable to connect|password authentication failed|self-signed certificate|JWKS|Cannot find module|Module not found' "$RUNNER_TEMP/app.log" | sort -u | paste -sd ',' - || true
+          }
           wait_for() {
             code=000
             for i in $(seq 1 60); do
@@ -75,11 +79,7 @@ jobs:
               fi
               sleep 5
             done
-            echo "---- log do app (últimas 100 linhas) ----"
-            tail -n 100 "$RUNNER_TEMP/app.log"
-            # Anotação pública com o essencial, já que o log do job exige login para ser lido.
-            resumo=$(tail -n 30 "$RUNNER_TEMP/app.log" | cut -c1-300 | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/ | /g')
-            echo "::error::Tempo esgotado esperando $1 (último HTTP: $code). Fim do log: $resumo"
+            echo "::error::Tempo esgotado esperando $1 (último HTTP: $code; sinais no log do app: $(diagnostico))"
             return 1
           }
           wait_for http://localhost:3001/health
@@ -91,17 +91,18 @@ jobs:
           USER_TEST_PASSWORD: ${{ secrets.USER_TEST_PASSWORD }}
         run: npm run test:e2e
 
-      - name: Log do app (em caso de falha)
-        if: failure()
-        run: tail -n 100 "$RUNNER_TEMP/app.log" || true
+      # Evidências sensíveis (trace, vídeo, screenshot, relatório HTML) ficam desligadas no CI:
+      # os artefatos são públicos e o teste digita e-mail e senha. Vai só um resumo sem texto de erro.
+      - name: Gerar resumo sem dados sensíveis
+        if: always()
+        run: node e2e/resumo-ci.mjs
+        working-directory: apps/web
 
-      - name: Enviar relatório e evidências
+      - name: Enviar resumo
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: playwright-${{ github.run_id }}
-          path: |
-            apps/web/playwright-report/
-            apps/web/test-results/
+          name: resumo-e2e-${{ github.run_id }}
+          path: apps/web/resumo-e2e/
           if-no-files-found: ignore
           retention-days: 7

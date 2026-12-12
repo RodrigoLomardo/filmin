@@ -1,5 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
 
+// Evidências (trace, vídeo, screenshot e relatório HTML) podem guardar o e-mail, a senha
+// e tokens de sessão digitados no login. Por isso ficam DESLIGADAS por padrão e no CI
+// (os artefatos do Actions são públicos). Para depurar localmente: E2E_EVIDENCIAS=1.
+const evidencias = process.env.E2E_EVIDENCIAS === '1';
+
 // Testes e2e do web. Espera web (:3000) e API (:3001) já no ar (npm run dev na raiz).
 export default defineConfig({
   testDir: './e2e',
@@ -10,13 +15,14 @@ export default defineConfig({
   workers: 1,
   forbidOnly: !!process.env.CI,
   retries: 0,
-  reporter: [['list'], ['html', { open: 'never', outputFolder: 'playwright-report' }]],
+  reporter: evidencias
+    ? [['list'], ['html', { open: 'never', outputFolder: 'playwright-report' }]]
+    : [['list'], ['json', { outputFile: 'resultado-bruto/resultado.json' }]],
   use: {
     baseURL: process.env.E2E_BASE_URL ?? 'http://localhost:3000',
-    // Evidências guardadas só quando o teste falha.
-    screenshot: 'only-on-failure',
-    video: 'retain-on-failure',
-    trace: 'retain-on-failure',
+    screenshot: evidencias ? 'only-on-failure' : 'off',
+    video: evidencias ? 'retain-on-failure' : 'off',
+    trace: evidencias ? 'retain-on-failure' : 'off',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
 });
