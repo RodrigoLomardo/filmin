@@ -98,8 +98,6 @@ jobs:
           npm run test:e2e > "$saida" 2>&1 || status=$?
           presente() { if grep -qF -- "$1" "$saida"; then echo sim; else echo não; fi; }
           echo "::notice title=Saída capturada do Playwright::status $status; e-mail no arquivo: $(presente "$USER_TEST_EMAIL"); senha no arquivo: $(presente "$USER_TEST_PASSWORD")"
-          # TEMPORÁRIO: confere se o erro do teste (arquivo não publicado) chegou a conter os valores.
-          node -e 'const v=[];JSON.parse(require("fs").readFileSync("apps/web/resultado-bruto/resultado.json","utf8"),(k,x)=>{if(typeof x==="string")v.push(x);return x});const tem=s=>v.some(x=>x.includes(s))?"sim":"não";console.log("::notice title=Erro do teste (arquivo não publicado)::e-mail no erro: "+tem(process.env.USER_TEST_EMAIL)+"; senha no erro: "+tem(process.env.USER_TEST_PASSWORD))'
           rm -f "$saida"
           exit "$status"
 
