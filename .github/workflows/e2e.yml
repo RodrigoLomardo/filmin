@@ -1,0 +1,118 @@
+name: e2e
+
+on:
+  pull_request:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    # PR de fork não recebe segredos: só roda para PRs do próprio repositório.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+
+      - name: Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+
+      # Sem segredos neste passo.
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Instalar Chromium
+        run: npx playwright install --with-deps chromium
+        working-directory: apps/web
+
+      # Os segredos entram só neste passo (e no do Playwright, abaixo).
+      - name: Subir web e API em segundo plano
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_API_URL: http://localhost:3001
+          SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          DATABASE_URL: ${{ secrets.TEST_DATABASE_URL }}
+          DATABASE_SSL: 'true'
+          # Sem PORT: o Next também lê essa variável. API usa 3001 e web usa 3000 por padrão.
+          APP_ENV: development
+          FRONTEND_URL: http://localhost:3000
+          # Valores de mentira: o login não chama esses serviços.
+          GROQ_API_KEY: ci-placeholder
+          TMDB_API_KEY: ci-placeholder
+          GOOGLE_BOOKS_API_KEY: ci-placeholder
+        run: |
+          for v in NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_ANON_KEY DATABASE_URL; do
+            if [ -z "${!v}" ]; then
+              echo "::error::Segredo ausente ou vazio para $v"
+              exit 1
+            fi
+          done
+          nohup npm run dev > "$RUNNER_TEMP/app.log" 2>&1 &
+          echo "Aplicação iniciada em segundo plano"
+
+      - name: Esperar web e API
+        run: |
+          # Diagnóstico seguro: só palavras-chave conhecidas, nunca o texto bruto do log.
+          diagnostico() {
+            grep -oE 'EADDRINUSE|ECONNREFUSED|ENOTFOUND|ETIMEDOUT|ECONNRESET|EAI_AGAIN|Nest application successfully started|Ready in|Unable to connect|password authentication failed|self-signed certificate|JWKS|Cannot find module|Module not found' "$RUNNER_TEMP/app.log" | sort -u | paste -sd ',' - || true
+          }
+          wait_for() {
+            code=000
+            for i in $(seq 1 60); do
+              code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$1" || true)
+              if [ "$code" = "200" ]; then
+                echo "OK: $1"
+                return 0
+              fi
+              sleep 5
+            done
+            echo "::error::Tempo esgotado esperando $1 (último HTTP: $code; sinais no log do app: $(diagnostico))"
+            return 1
+          }
+          wait_for http://localhost:3001/health
+          wait_for http://localhost:3000/login
+
+      - name: Rodar Playwright
+        env:
+          USER_TEST_EMAIL: ${{ secrets.USER_TEST_EMAIL }}
+          USER_TEST_PASSWORD: ${{ secrets.USER_TEST_PASSWORD }}
+        # A saída bruta do Playwright pode trazer e-mail e senha (ex.: `fill("...")` no erro) e o
+        # mascaramento do GitHub não basta: vai para um arquivo temporário, que nunca é enviado nem
+        # impresso. No log sai só se os valores apareceram nele (sim/não). O job falha se o teste falhar.
+        run: |
+          saida="$RUNNER_TEMP/playwright-bruto.log"
+          status=0
+          npm run test:e2e > "$saida" 2>&1 || status=$?
+          presente() { if grep -qF -- "$1" "$saida"; then echo sim; else echo não; fi; }
+          echo "::notice title=Saída capturada do Playwright::status $status; e-mail no arquivo: $(presente "$USER_TEST_EMAIL"); senha no arquivo: $(presente "$USER_TEST_PASSWORD")"
+          rm -f "$saida"
+          exit "$status"
+
+      # Evidências sensíveis (trace, vídeo, screenshot, relatório HTML) ficam desligadas no CI:
+      # os artefatos são públicos e o teste digita e-mail e senha. Vai só um resumo sem texto de erro.
+      - name: Gerar resumo sem dados sensíveis
+        if: always()
+        run: node e2e/resumo-ci.mjs
+        working-directory: apps/web
+
+      - name: Enviar resumo
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: resumo-e2e-${{ github.run_id }}
+          path: apps/web/resumo-e2e/
+          if-no-files-found: ignore
+          retention-days: 7

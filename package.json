@@ -16,7 +16,8 @@
     "db:migrate": "npm run migration:run -w @filmin/api",
     "db:seed": "npm run seed:dev -w @filmin/api",
     "db:reset": "npm run db:migrate && npm run db:seed",
-    "db:check": "npm run migration:check -w @filmin/api"
+    "db:check": "npm run migration:check -w @filmin/api",
+    "test:e2e": "npm run test:e2e -w @filmin/web"
   },
   "keywords": [],
   "author": "",
