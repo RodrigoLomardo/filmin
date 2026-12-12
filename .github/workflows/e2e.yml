@@ -89,7 +89,17 @@ jobs:
         env:
           USER_TEST_EMAIL: ${{ secrets.USER_TEST_EMAIL }}
           USER_TEST_PASSWORD: ${{ secrets.USER_TEST_PASSWORD }}
-        run: npm run test:e2e
+        # A saída bruta do Playwright pode trazer e-mail e senha (ex.: `fill("...")` no erro) e o
+        # mascaramento do GitHub não basta: vai para um arquivo temporário, que nunca é enviado nem
+        # impresso. No log sai só se os valores apareceram nele (sim/não). O job falha se o teste falhar.
+        run: |
+          saida="$RUNNER_TEMP/playwright-bruto.log"
+          status=0
+          npm run test:e2e > "$saida" 2>&1 || status=$?
+          presente() { if grep -qF -- "$1" "$saida"; then echo sim; else echo não; fi; }
+          echo "::notice title=Saída capturada do Playwright::status $status; e-mail no arquivo: $(presente "$USER_TEST_EMAIL"); senha no arquivo: $(presente "$USER_TEST_PASSWORD")"
+          rm -f "$saida"
+          exit "$status"
 
       # Evidências sensíveis (trace, vídeo, screenshot, relatório HTML) ficam desligadas no CI:
       # os artefatos são públicos e o teste digita e-mail e senha. Vai só um resumo sem texto de erro.
