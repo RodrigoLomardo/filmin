@@ -98,6 +98,33 @@ roadmap.md           planejamento
 
 `brain.md`, `roadmap.md` e `.claude/` complementam este README. Quando divergirem, vale o que está aqui e nos `package.json`.
 
+## Fluxo de desenvolvimento
+
+Cada mudança segue estas etapas, com apoio de IA.
+
+```mermaid
+flowchart LR
+  P[Planejamento] --> T{Tem tela?}
+  T -- sim --> D[Design] --> A{Animação<br/>solicitada?}
+  T -- não --> I[Implementação]
+  A -- não --> I
+  A -- sim --> N[Animação] --> I
+  I --> E[Testes] --> R[Revisão]
+```
+
+| Etapa | O que acontece |
+|---|---|
+| Planejamento | A ideia vira uma issue com escopo e critérios de aceite |
+| Design | Só quando há tela, e é aprovado antes de implementar |
+| Animação | Só quando solicitada |
+| Implementação | Em branch própria, com PR para `develop` |
+| Testes | Como usuário, com Playwright no GitHub Actions. Hoje há 1 teste, de login (ver [Testes](#testes)) |
+| Revisão | Qualidade e segurança do PR |
+
+- Se uma etapa reprovar, a mudança volta à etapa anterior, com o motivo registrado na issue.
+- Tarefas e status ficam nas Issues do GitHub.
+- O merge na `main` é manual, feito pelo mantenedor do repositório.
+
 ## Para agentes de IA
 
 Leia o [`AGENTS.md`](AGENTS.md).
