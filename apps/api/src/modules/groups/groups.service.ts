@@ -14,6 +14,7 @@ import { GroupMember } from './entities/group-member.entity';
 import { WatchItem } from '../watch-items/entities/watch-item.entity';
 import { Temporada } from '../temporadas/entities/temporada.entity';
 import type { GroupMeResponse } from './interfaces/group-me-response.interface';
+import type { JoinGroupResponse } from './interfaces/join-group-response.interface';
 import { NotificationsService } from '../notifications/notifications.service';
 
 @Injectable()
@@ -98,7 +99,7 @@ export class GroupsService {
    * Garante que o usuário possui grupo solo (cria se necessário).
    * Permite que usuários solo existentes entrem em duo sem perder seus itens.
    */
-  async joinByInviteCode(profileId: string, inviteCode: string): Promise<GroupMeResponse> {
+  async joinByInviteCode(profileId: string, inviteCode: string): Promise<JoinGroupResponse> {
     const group = await this.groupsRepo.findOne({
       // comparação exata: os códigos são gravados em maiúsculas
       where: { inviteCode: inviteCode.toUpperCase() },
@@ -134,7 +135,8 @@ export class GroupsService {
       });
     }
 
-    return this.buildGroupMeResponse(group.id, soloGroup.id);
+    // sem a lista de membros: as telas não a usam e ela expõe dados pessoais
+    return { id: group.id, tipo: group.tipo, soloGroupId: soloGroup.id };
   }
 
   /**
