@@ -95,6 +95,33 @@ describe('conquistas', () => {
     expect(res.text).not.toContain(closed.id);
   });
 
+  it('caso R3', async () => {
+    await ranked('duo', [open, closed]);
+
+    const res = await ranking(viewer).expect(200);
+
+    expect(res.body).toHaveLength(1);
+    expect(res.body[0].highestLevel).toBeNull();
+  });
+
+  it('caso R4', async () => {
+    await ranked('solo', [closed]);
+
+    const res = await ranking(viewer).expect(200);
+
+    expect(res.body).toHaveLength(1);
+    expect(res.body[0].highestLevel).toBeNull();
+  });
+
+  it('controle CC3', async () => {
+    const partner = await createUser(ctx, { firstName: 'Bruno' });
+    await ranked('duo', [open, partner]);
+
+    const res = await ranking(viewer).expect(200);
+
+    expect(res.body[0].highestLevel).toBe(1);
+  });
+
   it('controle CC1', async () => {
     await ranked('solo', [open]);
 
