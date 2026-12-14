@@ -47,6 +47,23 @@ describe('grupos', () => {
     expect((await join(other, CODE)).status).toBe(200);
   });
 
+  it('caso G5', async () => {
+    const res = await join(guest, CODE).expect(200);
+
+    for (const user of [owner, guest]) {
+      expect(res.text).not.toContain(user.email);
+      expect(res.text).not.toContain(user.token); // id do usuário no Auth
+    }
+    expect(res.text).not.toContain('@');
+    expect(res.text).not.toMatch(/"(email|supabaseUserId)"/);
+    for (const member of res.body.members ?? []) {
+      for (const field of Object.keys(member.profile ?? {})) {
+        expect(['id', 'firstName', 'lastName']).toContain(field);
+      }
+    }
+    expect(await members()).toBe(2);
+  });
+
   it('controle GC1', async () => {
     expect((await join(guest, CODE.toLowerCase())).status).toBe(200);
     expect(await members()).toBe(2);
