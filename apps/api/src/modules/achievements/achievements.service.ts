@@ -110,6 +110,14 @@ export class AchievementsService {
       memberships.find((m) => m.group.tipo === GroupTipo.SOLO);
 
     if (!primaryMembership) return [];
+
+    // conquistas em dupla são compartilhadas: valem as duas privacidades
+    const members = await this.groupMemberRepo.find({
+      where: { groupId: primaryMembership.groupId },
+      relations: { profile: true },
+    });
+    const viewerIsMember = members.some((m) => m.profileId === viewerProfileId);
+    if (!viewerIsMember && members.some((m) => m.profile?.isPrivate)) return [];
     return this.getUnlockedForGroup(primaryMembership.groupId);
   }
 

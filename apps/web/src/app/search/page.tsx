@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, Search, Lock, Users, User, Globe } from 'lucide-react';
 import { searchProfiles } from '@/lib/api/social-profile';
+import { ApiError } from '@/lib/api/client';
 import type { SearchProfileResult } from '@/types/social-profile';
 
 // ---------------------------------------------------------------------------
@@ -156,6 +157,7 @@ export default function SearchPage() {
   const [results, setResults] = useState<SearchProfileResult[]>([]);
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [privateProfile, setPrivateProfile] = useState<SearchProfileResult | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -165,6 +167,7 @@ export default function SearchPage() {
 
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
+    setError(null);
 
     if (query.trim().length < 2) {
       setResults([]);
@@ -178,8 +181,14 @@ export default function SearchPage() {
         const data = await searchProfiles(query.trim());
         setResults(data);
         setSearched(true);
-      } catch {
+      } catch (err) {
         setResults([]);
+        setSearched(false);
+        setError(
+          err instanceof ApiError && err.status === 429
+            ? 'Muitas tentativas. Aguarde um minuto e tente novamente.'
+            : 'Não foi possível buscar. Tente novamente.',
+        );
       } finally {
         setLoading(false);
       }
@@ -274,6 +283,18 @@ export default function SearchPage() {
             </div>
             <p className="text-sm text-zinc-600">Digite pelo menos 2 caracteres para buscar</p>
           </motion.div>
+        ) : error && !loading ? (
+          <motion.p
+            key="error"
+            role="alert"
+            className="mt-12 text-center text-sm text-zinc-400"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+          >
+            {error}
+          </motion.p>
         ) : searched && results.length === 0 && !loading ? (
           <motion.div
             key="empty"

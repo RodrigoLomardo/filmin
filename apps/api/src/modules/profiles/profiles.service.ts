@@ -157,11 +157,13 @@ export class ProfilesService {
         const partnerMember = primaryMembership.group.members.find(
           (m) => m.profileId !== profileId,
         );
-        if (partnerMember?.profile) {
+        const partner = partnerMember?.profile;
+        // parceiro privado não é identificado para outras pessoas
+        if (partner && (!partner.isPrivate || partner.id === viewerProfileId)) {
           duoPartner = {
-            id: partnerMember.profile.id,
-            firstName: partnerMember.profile.firstName ?? null,
-            lastName: partnerMember.profile.lastName ?? null,
+            id: partner.id,
+            firstName: partner.firstName ?? null,
+            lastName: partner.lastName ?? null,
           };
         }
       }
