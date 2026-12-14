@@ -98,35 +98,32 @@ roadmap.md           planejamento
 
 `brain.md`, `roadmap.md` e `.claude/` complementam este README. Quando divergirem, vale o que está aqui e nos `package.json`.
 
-## Dev: fluxo de agentes
+## Fluxo de desenvolvimento
 
-O desenvolvimento do Filmin é feito por uma squad de agentes de IA. O **Theo** orquestra o trabalho: delega cada etapa e cuida da memória da squad.
-
-> O Theo da squad não é o **Theo** assistente de IA do aplicativo.
+Cada mudança segue estas etapas, com apoio de IA.
 
 ```mermaid
 flowchart LR
-  PM --> T{Tem tela?}
-  T -- sim --> UX --> A{Animação pedida<br/>pelo usuário?}
-  T -- não --> Dev
-  A -- não --> Dev
-  A -- sim --> Animator --> Dev
-  Dev --> QA --> Review[Review & Security]
+  P[Planejamento] --> T{Tem tela?}
+  T -- sim --> D[Design] --> A{Animação<br/>solicitada?}
+  T -- não --> I[Implementação]
+  A -- não --> I
+  A -- sim --> N[Animação] --> I
+  I --> E[Testes] --> R[Revisão]
 ```
 
-| Etapa | O que faz |
+| Etapa | O que acontece |
 |---|---|
-| PM | Transforma a ideia em issue, com objetivo, escopo e critérios de aceite |
-| UX | Só quando há tela: desenha no Paper, e o usuário aprova antes de seguir |
-| Animator | Só quando o usuário pede uma animação sob medida: constrói no Rive e entrega a especificação para o Dev |
-| Dev | Implementa em branch própria e abre PR para `develop` |
-| QA | Testa como usuário real, com Playwright no GitHub Actions |
-| Review & Security | Revisa a qualidade e a segurança do PR |
+| Planejamento | A ideia vira uma issue com escopo e critérios de aceite |
+| Design | Só quando há tela, e é aprovado antes de implementar |
+| Animação | Só quando solicitada |
+| Implementação | Em branch própria, com PR para `develop` |
+| Testes | Como usuário, com Playwright no GitHub Actions. Hoje há 1 teste, de login (ver [Testes](#testes)) |
+| Revisão | Qualidade e segurança do PR |
 
-- Reprovou em qualquer etapa: volta para a etapa anterior, com o motivo registrado na issue.
+- Se uma etapa reprovar, a mudança volta à etapa anterior, com o motivo registrado na issue.
 - Tarefas e status ficam nas Issues do GitHub.
-- Decisões e aprendizados ficam em um vault de memória, fora deste repositório. Os agentes escrevem rascunhos, e o Theo só os promove com o OK do usuário (curadoria).
-- O merge para a `main` é sempre do usuário.
+- O merge na `main` é manual, feito pelo mantenedor do repositório.
 
 ## Para agentes de IA
 
