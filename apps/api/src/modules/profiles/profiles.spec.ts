@@ -1,4 +1,4 @@
-import { api, createUser, Ctx, startApp, User } from '../../../test/support/app';
+import { api, createGroup, createUser, Ctx, startApp, User } from '../../../test/support/app';
 
 describe('perfis', () => {
   let ctx: Ctx;
@@ -53,6 +53,26 @@ describe('perfis', () => {
     expect(res.body.count).toBe(2);
     for (const viewer of res.body.viewers) expect(viewer).not.toHaveProperty('email');
     expect(res.text).not.toContain('@');
+  });
+
+  it('caso P5', async () => {
+    await createGroup(ctx, 'duo', [open, closed]);
+
+    const res = await api(ctx, me).get(`/profiles/${open.id}/public`).expect(200);
+
+    expect(res.body.id).toBe(open.id);
+    expect(res.text).not.toContain('Mario');
+    expect(res.text).not.toContain('Silva');
+    expect(res.text).not.toContain(closed.id);
+  });
+
+  it('controle PC2', async () => {
+    const partner = await createUser(ctx, { firstName: 'Bruno', lastName: 'Aberto' });
+    await createGroup(ctx, 'duo', [open, partner]);
+
+    const res = await api(ctx, me).get(`/profiles/${open.id}/public`).expect(200);
+
+    expect(res.body.duoPartner).toEqual({ id: partner.id, firstName: 'Bruno', lastName: 'Aberto' });
   });
 
   it('controle PC1', async () => {

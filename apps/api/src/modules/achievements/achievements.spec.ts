@@ -18,11 +18,11 @@ describe('conquistas', () => {
   afterEach(async () => ctx?.close());
 
   /** Cria um grupo com uma conquista e um filme assistido (entra no ranking). */
-  async function ranked(tipo: 'solo' | 'duo', members: User[]) {
+  async function ranked(tipo: 'solo' | 'duo', members: User[], slug = 'cinefilo_nivel_1') {
     const { WatchItemTipo } = require('../../common/enums/watch-item-tipo.enum');
     const { WatchItemStatus } = require('../../common/enums/watch-item-status.enum');
     const groupId = await createGroup(ctx, tipo, members);
-    await ctx.db.getRepository('Achievement').save({ groupId, slug: 'cinefilo_nivel_1' });
+    await ctx.db.getRepository('Achievement').save({ groupId, slug });
     await ctx.db.getRepository('WatchItem').save({
       groupId,
       titulo: 'Filme',
@@ -52,6 +52,24 @@ describe('conquistas', () => {
 
     expect([200, 403, 404]).toContain(res.status);
     if (res.status === 200) expect(res.body).toEqual([]);
+  });
+
+  it('caso C4', async () => {
+    await ranked('duo', [open, closed]);
+
+    const res = await api(ctx, viewer).get(`/achievements/public/${open.id}`);
+
+    expect([200, 403, 404]).toContain(res.status);
+    if (res.status === 200) expect(res.body).toEqual([]);
+  });
+
+  it('controle CC2', async () => {
+    const partner = await createUser(ctx, { firstName: 'Bruno' });
+    await ranked('duo', [open, partner]);
+
+    const res = await api(ctx, viewer).get(`/achievements/public/${open.id}`).expect(200);
+
+    expect(res.body.map((a: { slug: string }) => a.slug)).toEqual(['cinefilo_nivel_1']);
   });
 
   it('caso R1', async () => {
