@@ -172,16 +172,22 @@ export default function SearchPage() {
     if (query.trim().length < 2) {
       setResults([]);
       setSearched(false);
+      setLoading(false);
       return;
     }
+
+    // resposta de uma busca que já não é a atual é ignorada
+    let stale = false;
 
     debounceRef.current = setTimeout(async () => {
       setLoading(true);
       try {
         const data = await searchProfiles(query.trim());
+        if (stale) return;
         setResults(data);
         setSearched(true);
       } catch (err) {
+        if (stale) return;
         setResults([]);
         setSearched(false);
         setError(
@@ -190,11 +196,12 @@ export default function SearchPage() {
             : 'Não foi possível buscar. Tente novamente.',
         );
       } finally {
-        setLoading(false);
+        if (!stale) setLoading(false);
       }
     }, 380);
 
     return () => {
+      stale = true;
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
   }, [query]);

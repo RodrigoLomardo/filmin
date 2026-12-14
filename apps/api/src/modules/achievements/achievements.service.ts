@@ -210,11 +210,13 @@ export class AchievementsService {
 
     const namesMap = new Map<string, string[]>();
     const profileIdsMap = new Map<string, string[]>();
+    const privateGroups = new Set<string>();
     for (const m of members) {
       if (!namesMap.has(m.groupId)) namesMap.set(m.groupId, []);
       if (!profileIdsMap.has(m.groupId)) profileIdsMap.set(m.groupId, []);
       // perfil privado aparece sem nome e sem ID, também dentro de dupla
       if (m.profile?.isPrivate) {
+        privateGroups.add(m.groupId);
         namesMap.get(m.groupId)!.push('Perfil privado');
         continue;
       }
@@ -226,7 +228,8 @@ export class AchievementsService {
       rank: idx + 1,
       displayName: (namesMap.get(row.groupId) ?? ['Usuário']).join(' & '),
       value: Number(row.value),
-      highestLevel: achievementMap.get(row.groupId) ?? null,
+      // o nível é da conquista compartilhada: some se algum membro for privado
+      highestLevel: privateGroups.has(row.groupId) ? null : (achievementMap.get(row.groupId) ?? null),
       profileIds: profileIdsMap.get(row.groupId) ?? [],
     }));
   }
