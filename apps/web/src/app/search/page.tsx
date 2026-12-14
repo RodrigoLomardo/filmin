@@ -13,11 +13,11 @@ import type { SearchProfileResult } from '@/types/social-profile';
 
 function profileDisplayName(p: SearchProfileResult): string {
   const name = [p.firstName, p.lastName].filter(Boolean).join(' ');
-  return name || p.email?.split('@')[0] || 'Usuário';
+  return name || 'Usuário';
 }
 
 function profileInitial(p: SearchProfileResult): string {
-  return (p.firstName?.[0] ?? p.email?.[0] ?? 'U').toUpperCase();
+  return (p.firstName?.[0] ?? 'U').toUpperCase();
 }
 
 // ---------------------------------------------------------------------------
@@ -235,7 +235,7 @@ export default function SearchPage() {
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Nome ou usuário..."
+          placeholder="Buscar por nome..."
           className="w-full rounded-2xl py-3 pl-10 pr-4 text-sm text-white placeholder-zinc-600 outline-none transition-all"
           style={{
             background: 'rgba(255,255,255,0.04)',

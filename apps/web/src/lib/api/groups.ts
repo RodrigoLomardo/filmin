@@ -44,7 +44,7 @@ export async function createDuoGroup(): Promise<Group> {
 }
 
 export async function joinGroupByInviteCode(inviteCode: string): Promise<Group> {
-  return apiFetch<Group>(`/groups/join/${inviteCode}`, { method: 'POST' });
+  return apiFetch<Group>(`/groups/join/${encodeURIComponent(inviteCode)}`, { method: 'POST' });
 }
 
 export async function leaveDuoGroup(): Promise<{ message: string }> {

@@ -13,11 +13,11 @@ import type { ProfileViewerEntry } from '@/types/social-profile';
 
 function viewerDisplayName(v: ProfileViewerEntry): string {
   const name = [v.firstName, v.lastName].filter(Boolean).join(' ');
-  return name || v.email?.split('@')[0] || 'Usuário';
+  return name || 'Usuário';
 }
 
 function viewerInitial(v: ProfileViewerEntry): string {
-  return (v.firstName?.[0] ?? v.email?.[0] ?? 'U').toUpperCase();
+  return (v.firstName?.[0] ?? 'U').toUpperCase();
 }
 
 function timeAgo(iso: string): string {

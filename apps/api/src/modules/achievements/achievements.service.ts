@@ -93,11 +93,17 @@ export class AchievementsService {
   }
 
   /** Retorna conquistas desbloqueadas de um perfil (resolve groupId internamente) */
-  async getUnlockedForGroupByProfileId(profileId: string): Promise<AchievementWithStatus[]> {
+  async getUnlockedForGroupByProfileId(
+    profileId: string,
+    viewerProfileId: string,
+  ): Promise<AchievementWithStatus[]> {
     const memberships = await this.groupMemberRepo.find({
       where: { profileId },
-      relations: { group: true },
+      relations: { group: true, profile: true },
     });
+
+    // perfil privado: só o próprio dono vê
+    if (profileId !== viewerProfileId && memberships[0]?.profile?.isPrivate) return [];
 
     const primaryMembership =
       memberships.find((m) => m.group.tipo === GroupTipo.DUO) ??
@@ -199,6 +205,11 @@ export class AchievementsService {
     for (const m of members) {
       if (!namesMap.has(m.groupId)) namesMap.set(m.groupId, []);
       if (!profileIdsMap.has(m.groupId)) profileIdsMap.set(m.groupId, []);
+      // perfil privado aparece sem nome e sem ID, também dentro de dupla
+      if (m.profile?.isPrivate) {
+        namesMap.get(m.groupId)!.push('Perfil privado');
+        continue;
+      }
       namesMap.get(m.groupId)!.push(m.profile?.firstName ?? 'Usuário');
       profileIdsMap.get(m.groupId)!.push(m.profileId);
     }

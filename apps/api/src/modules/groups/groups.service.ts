@@ -6,7 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, EntityManager, ILike, Repository } from 'typeorm';
+import { DataSource, EntityManager, Repository } from 'typeorm';
 import { randomBytes } from 'crypto';
 import { GroupTipo } from '../../common/enums/group-tipo.enum';
 import { Group } from './entities/group.entity';
@@ -100,7 +100,8 @@ export class GroupsService {
    */
   async joinByInviteCode(profileId: string, inviteCode: string): Promise<GroupMeResponse> {
     const group = await this.groupsRepo.findOne({
-      where: { inviteCode: ILike(inviteCode) },
+      // comparação exata: os códigos são gravados em maiúsculas
+      where: { inviteCode: inviteCode.toUpperCase() },
       relations: { members: { profile: true } },
     });
 

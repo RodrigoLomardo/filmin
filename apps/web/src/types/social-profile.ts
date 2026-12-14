@@ -2,7 +2,6 @@ export type SearchProfileResult = {
   id: string;
   firstName: string | null;
   lastName: string | null;
-  email: string | null;
   isPrivate: boolean;
   groupTipo: 'solo' | 'duo' | null;
 };
@@ -43,7 +42,6 @@ export type ProfileViewerEntry = {
   id: string;
   firstName: string | null;
   lastName: string | null;
-  email: string | null;
   viewedAt: string;
 };
 
