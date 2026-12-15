@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, Search, Lock, Users, User, Globe } from 'lucide-react';
 import { searchProfiles } from '@/lib/api/social-profile';
+import { ApiError } from '@/lib/api/client';
 import type { SearchProfileResult } from '@/types/social-profile';
 
 // ---------------------------------------------------------------------------
@@ -13,11 +14,11 @@ import type { SearchProfileResult } from '@/types/social-profile';
 
 function profileDisplayName(p: SearchProfileResult): string {
   const name = [p.firstName, p.lastName].filter(Boolean).join(' ');
-  return name || p.email?.split('@')[0] || 'Usuário';
+  return name || 'Usuário';
 }
 
 function profileInitial(p: SearchProfileResult): string {
-  return (p.firstName?.[0] ?? p.email?.[0] ?? 'U').toUpperCase();
+  return (p.firstName?.[0] ?? 'U').toUpperCase();
 }
 
 // ---------------------------------------------------------------------------
@@ -156,6 +157,7 @@ export default function SearchPage() {
   const [results, setResults] = useState<SearchProfileResult[]>([]);
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [privateProfile, setPrivateProfile] = useState<SearchProfileResult | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -165,27 +167,41 @@ export default function SearchPage() {
 
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
+    setError(null);
 
     if (query.trim().length < 2) {
       setResults([]);
       setSearched(false);
+      setLoading(false);
       return;
     }
+
+    // resposta de uma busca que já não é a atual é ignorada
+    let stale = false;
 
     debounceRef.current = setTimeout(async () => {
       setLoading(true);
       try {
         const data = await searchProfiles(query.trim());
+        if (stale) return;
         setResults(data);
         setSearched(true);
-      } catch {
+      } catch (err) {
+        if (stale) return;
         setResults([]);
+        setSearched(false);
+        setError(
+          err instanceof ApiError && err.status === 429
+            ? 'Muitas tentativas. Aguarde um minuto e tente novamente.'
+            : 'Não foi possível buscar. Tente novamente.',
+        );
       } finally {
-        setLoading(false);
+        if (!stale) setLoading(false);
       }
     }, 380);
 
     return () => {
+      stale = true;
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
   }, [query]);
@@ -235,7 +251,7 @@ export default function SearchPage() {
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Nome ou usuário..."
+          placeholder="Buscar por nome..."
           className="w-full rounded-2xl py-3 pl-10 pr-4 text-sm text-white placeholder-zinc-600 outline-none transition-all"
           style={{
             background: 'rgba(255,255,255,0.04)',
@@ -274,6 +290,18 @@ export default function SearchPage() {
             </div>
             <p className="text-sm text-zinc-600">Digite pelo menos 2 caracteres para buscar</p>
           </motion.div>
+        ) : error && !loading ? (
+          <motion.p
+            key="error"
+            role="alert"
+            className="mt-12 text-center text-sm text-zinc-400"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+          >
+            {error}
+          </motion.p>
         ) : searched && results.length === 0 && !loading ? (
           <motion.div
             key="empty"

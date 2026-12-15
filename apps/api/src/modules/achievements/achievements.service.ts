@@ -93,17 +93,31 @@ export class AchievementsService {
   }
 
   /** Retorna conquistas desbloqueadas de um perfil (resolve groupId internamente) */
-  async getUnlockedForGroupByProfileId(profileId: string): Promise<AchievementWithStatus[]> {
+  async getUnlockedForGroupByProfileId(
+    profileId: string,
+    viewerProfileId: string,
+  ): Promise<AchievementWithStatus[]> {
     const memberships = await this.groupMemberRepo.find({
       where: { profileId },
-      relations: { group: true },
+      relations: { group: true, profile: true },
     });
+
+    // perfil privado: só o próprio dono vê
+    if (profileId !== viewerProfileId && memberships[0]?.profile?.isPrivate) return [];
 
     const primaryMembership =
       memberships.find((m) => m.group.tipo === GroupTipo.DUO) ??
       memberships.find((m) => m.group.tipo === GroupTipo.SOLO);
 
     if (!primaryMembership) return [];
+
+    // conquistas em dupla são compartilhadas: valem as duas privacidades
+    const members = await this.groupMemberRepo.find({
+      where: { groupId: primaryMembership.groupId },
+      relations: { profile: true },
+    });
+    const viewerIsMember = members.some((m) => m.profileId === viewerProfileId);
+    if (!viewerIsMember && members.some((m) => m.profile?.isPrivate)) return [];
     return this.getUnlockedForGroup(primaryMembership.groupId);
   }
 
@@ -196,9 +210,16 @@ export class AchievementsService {
 
     const namesMap = new Map<string, string[]>();
     const profileIdsMap = new Map<string, string[]>();
+    const privateGroups = new Set<string>();
     for (const m of members) {
       if (!namesMap.has(m.groupId)) namesMap.set(m.groupId, []);
       if (!profileIdsMap.has(m.groupId)) profileIdsMap.set(m.groupId, []);
+      // perfil privado aparece sem nome e sem ID, também dentro de dupla
+      if (m.profile?.isPrivate) {
+        privateGroups.add(m.groupId);
+        namesMap.get(m.groupId)!.push('Perfil privado');
+        continue;
+      }
       namesMap.get(m.groupId)!.push(m.profile?.firstName ?? 'Usuário');
       profileIdsMap.get(m.groupId)!.push(m.profileId);
     }
@@ -207,7 +228,8 @@ export class AchievementsService {
       rank: idx + 1,
       displayName: (namesMap.get(row.groupId) ?? ['Usuário']).join(' & '),
       value: Number(row.value),
-      highestLevel: achievementMap.get(row.groupId) ?? null,
+      // o nível é da conquista compartilhada: some se algum membro for privado
+      highestLevel: privateGroups.has(row.groupId) ? null : (achievementMap.get(row.groupId) ?? null),
       profileIds: profileIdsMap.get(row.groupId) ?? [],
     }));
   }

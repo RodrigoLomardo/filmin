@@ -7,6 +7,7 @@ import { UpdateProfileDto } from './dto/update-profile.dto';
 import { ProfileStatsDto } from './dto/profile-stats.dto';
 import { PublicProfileDto } from './dto/public-profile.dto';
 import { SearchProfileResultDto } from './dto/search-profile.dto';
+import { SearchProfilesQueryDto } from './dto/search-profiles-query.dto';
 import { ProfileViewersResponseDto } from './dto/profile-viewers.dto';
 
 @ApiTags('profiles')
@@ -42,10 +43,10 @@ export class ProfilesController {
   }
 
   @Get('search')
-  @ApiOperation({ summary: 'Busca perfis pelo nome ou email' })
+  @ApiOperation({ summary: 'Busca perfis pelo nome' })
   @ApiQuery({ name: 'q', required: true, description: 'Termo de busca (mín. 2 caracteres)' })
   search(
-    @Query('q') q: string,
+    @Query() { q }: SearchProfilesQueryDto,
     @CurrentUser() user: AuthenticatedUser,
   ): Promise<SearchProfileResultDto[]> {
     return this.profilesService.searchProfiles(q ?? '', user.profileId);

@@ -47,6 +47,7 @@ Regras para agentes de IA (e pessoas) neste repositório. Para detalhes, leia o
 
 ## Testes
 
+- Testes da API (Jest): `npm test` em `apps/api`. Precisam de `TEST_DB_URL` apontando para um Postgres **local** e descartável; cada teste cria e apaga o próprio banco.
 - Há 1 teste e2e (Playwright) em `apps/web/e2e/`: faz login com um usuário de teste e confere que a home carrega.
 - **Local:** preencha `apps/web/.env` e `apps/api/.env`, suba `npm run dev`, instale o navegador uma vez (`npx playwright install chromium`, dentro de `apps/web`) e rode `USER_TEST_EMAIL=... USER_TEST_PASSWORD=... npm run test:e2e`.
 - **Actions:** o workflow `.github/workflows/e2e.yml` roda em PR para `develop` (só PRs do próprio repositório). Como o teste digita e-mail e senha e os artefatos são públicos, o CI **não** envia trace, vídeo, screenshot nem relatório HTML. O artefato `resumo-e2e-*` (7 dias) traz só o nome do teste, status, duração e um tipo genérico de falha, sem texto de erro.

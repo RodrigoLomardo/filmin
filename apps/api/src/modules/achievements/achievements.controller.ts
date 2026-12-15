@@ -2,7 +2,6 @@ import { Controller, Get, Post, Param, BadRequestException } from '@nestjs/commo
 import { ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import type { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
-import { Public } from '../auth/decorators/public.decorator';
 import { AchievementsService } from './achievements.service';
 
 @ApiTags('achievements')
@@ -33,15 +32,19 @@ export class AchievementsController {
   }
 
   @Get('public/:profileId')
-  @Public()
   @ApiOperation({ summary: 'Retorna conquistas desbloqueadas de um perfil público' })
   @ApiParam({ name: 'profileId', description: 'ID do perfil' })
-  async getPublic(@Param('profileId') profileId: string) {
-    return this.achievementsService.getUnlockedForGroupByProfileId(profileId);
+  async getPublic(
+    @Param('profileId') profileId: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.achievementsService.getUnlockedForGroupByProfileId(
+      profileId,
+      user.profileId,
+    );
   }
 
   @Get('leaderboard/:levelGroup')
-  @Public()
   @ApiOperation({ summary: 'Top 10 grupos por categoria de conquista' })
   @ApiParam({ name: 'levelGroup', description: 'Categoria: cinefilo | maratonista | leitor_avido | colecionador | alma_gemea' })
   async getLeaderboard(@Param('levelGroup') levelGroup: string) {

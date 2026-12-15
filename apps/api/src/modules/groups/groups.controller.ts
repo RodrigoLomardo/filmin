@@ -8,11 +8,14 @@ import {
   Param,
   Post,
 } from '@nestjs/common';
-import { ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import type { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
 import { GroupTipo } from '../../common/enums/group-tipo.enum';
 import { GroupsService } from './groups.service';
+import { JoinGroupParamsDto } from './dto/join-group-params.dto';
+import { JOIN_GROUP_THROTTLE } from '../../common/config/throttling';
 
 @ApiTags('groups')
 @Controller('groups')
@@ -44,12 +47,12 @@ export class GroupsController {
   }
 
   @Post('join/:inviteCode')
+  @Throttle(JOIN_GROUP_THROTTLE)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Entra em um grupo duo via invite_code (mantém ou cria grupo solo)' })
-  @ApiParam({ name: 'inviteCode', example: 'aB3dEfGhIjK' })
   joinByInviteCode(
     @CurrentUser() user: AuthenticatedUser,
-    @Param('inviteCode') inviteCode: string,
+    @Param() { inviteCode }: JoinGroupParamsDto,
   ) {
     return this.groupsService.joinByInviteCode(user.profileId, inviteCode);
   }
