@@ -307,6 +307,7 @@ function translateJoinError(err: unknown): string {
   if (err instanceof ApiError) {
     if (err.status === 404) return 'Código inválido ou não encontrado.';
     if (err.status === 400) return 'Este código não é válido.';
+    if (err.status === 429) return 'Muitas tentativas. Aguarde um minuto e tente novamente.';
     if (err.status === 409) {
       if (err.message.includes('completo')) return 'Este grupo já está completo.';
       if (err.message.includes('pertence')) return 'Você já pertence a um grupo.';

@@ -82,14 +82,16 @@ export class ProfilesService {
     q: string,
     requestingProfileId: string,
   ): Promise<SearchProfileResultDto[]> {
-    if (q.trim().length < 2) return [];
+    const term = q.trim();
+    if (term.length < 2) return [];
+    // %, _ e \ são texto comum, não curingas do ILIKE
+    const literal = term.replace(/[\\%_]/g, '\\$&');
 
     const profiles = await this.profilesRepo
       .createQueryBuilder('p')
-      .where(
-        '(p.firstName ILIKE :q OR p.lastName ILIKE :q OR p.email ILIKE :q)',
-        { q: `%${q.trim()}%` },
-      )
+      .where('(p.firstName ILIKE :q OR p.lastName ILIKE :q)', {
+        q: `%${literal}%`,
+      })
       .andWhere('p.id != :selfId', { selfId: requestingProfileId })
       .take(20)
       .getMany();
@@ -114,7 +116,6 @@ export class ProfilesService {
       id: p.id,
       firstName: p.firstName ?? null,
       lastName: p.lastName ?? null,
-      email: p.email ?? null,
       isPrivate: p.isPrivate,
       groupTipo: groupMap.get(p.id) ?? null,
     }));
@@ -156,11 +157,13 @@ export class ProfilesService {
         const partnerMember = primaryMembership.group.members.find(
           (m) => m.profileId !== profileId,
         );
-        if (partnerMember?.profile) {
+        const partner = partnerMember?.profile;
+        // parceiro privado não é identificado para outras pessoas
+        if (partner && (!partner.isPrivate || partner.id === viewerProfileId)) {
           duoPartner = {
-            id: partnerMember.profile.id,
-            firstName: partnerMember.profile.firstName ?? null,
-            lastName: partnerMember.profile.lastName ?? null,
+            id: partner.id,
+            firstName: partner.firstName ?? null,
+            lastName: partner.lastName ?? null,
           };
         }
       }
@@ -225,7 +228,6 @@ export class ProfilesService {
         id: v.viewerProfile.id,
         firstName: v.viewerProfile.firstName ?? null,
         lastName: v.viewerProfile.lastName ?? null,
-        email: v.viewerProfile.email ?? null,
         viewedAt: v.viewedAt,
       })),
     };

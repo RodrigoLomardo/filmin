@@ -40,13 +40,13 @@ function memberDisplayName(member: GroupMember): string {
   const p = member.profile;
   if (!p) return '—';
   const name = [p.firstName, p.lastName].filter(Boolean).join(' ');
-  return name || p.email || '—';
+  return name || 'Usuário';
 }
 
 function memberInitial(member: GroupMember): string {
   const p = member.profile;
   if (!p) return '?';
-  return (p.firstName?.[0] ?? p.email?.[0] ?? '?').toUpperCase();
+  return (p.firstName?.[0] ?? 'U').toUpperCase();
 }
 
 // ---------------------------------------------------------------------------
