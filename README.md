@@ -40,7 +40,8 @@ Antes de subir, crie os arquivos de ambiente a partir dos exemplos:
 
 A intro de abertura aparece em `/` e `/login`, uma vez por sessão do navegador. O motor da
 animação é copiado para `apps/web/public/assets/rive/` por um script que roda antes de `dev` e
-`build` (os `.wasm` não são versionados).
+`build` (os `.wasm` não são versionados). Os avisos de licença MIT do motor e da integração estão em
+[`apps/web/public/assets/rive/LICENSE.txt`](apps/web/public/assets/rive/LICENSE.txt).
 
 Para conferir:
 

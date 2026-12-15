@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ComponentType } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ComponentType, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import type { IntroPlayerProps } from './intro-player';
 import { INTRO_SESSION_KEY } from './intro-session';
@@ -21,7 +21,7 @@ function marcar(estado: 'carregando' | 'tocando' | Fim) {
 const jaPulada = () => document.documentElement.dataset.intro === 'pulada';
 const semAssinatura = () => () => {};
 
-export function IntroGate() {
+export function IntroGate({ children }: Readonly<{ children: ReactNode }>) {
   const pathname = usePathname();
   // Só a primeira rota carregada decide; navegar depois não dispara a intro.
   const [elegivel] = useState(() => ROTAS.includes(pathname));
@@ -68,19 +68,28 @@ export function IntroGate() {
     };
   }, [elegivel, aoFalhar]);
 
-  if (!elegivel || pulada || fim) return null;
+  const ativa = elegivel && !pulada && !fim;
 
   return (
-    <div
-      aria-hidden="true"
-      data-intro-overlay
-      className={`fixed inset-0 z-[1000] flex items-center justify-center bg-[#050505] transition-opacity duration-300 ${
-        saindo ? 'opacity-0' : 'opacity-100'
-      }`}
-    >
-      <div className="size-[min(100vw,100vh,520px)] [@media(min-width:1024px)_and_(max-height:768px)]:size-[min(100vw,100vh,480px)]">
-        {Player && <Player onStart={aoIniciar} onExit={aoSair} onDone={aoConcluir} onError={aoFalhar} />}
+    <>
+      {ativa && (
+        <div
+          aria-hidden="true"
+          data-intro-overlay
+          className={`fixed inset-0 z-[1000] flex items-center justify-center bg-[#050505] transition-opacity duration-300 ${
+            saindo ? 'opacity-0' : 'opacity-100'
+          }`}
+        >
+          <div className="size-[min(100vw,100vh,520px)] [@media(min-width:1024px)_and_(max-height:768px)]:size-[min(100vw,100vh,480px)]">
+            {Player && <Player onStart={aoIniciar} onExit={aoSair} onDone={aoConcluir} onError={aoFalhar} />}
+          </div>
+        </div>
+      )}
+      {/* Inerte enquanto a intro cobre a tela: nada por baixo recebe foco ou clique.
+          Fica sempre na mesma posição para o conteúdo não remontar. */}
+      <div id="conteudo-app" className="h-full" inert={ativa}>
+        {children}
       </div>
-    </div>
+    </>
   );
 }

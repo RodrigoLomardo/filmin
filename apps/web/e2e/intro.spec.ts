@@ -19,6 +19,10 @@ const TELAS = [
 
 const overlay = (page: Page) => page.locator('[data-intro-overlay]');
 const estado = (page: Page) => page.locator('html');
+const conteudo = (page: Page) => page.locator('#conteudo-app');
+/** Tag do elemento com foco (BODY quando nada no app recebeu o foco). */
+const focado = (page: Page) => page.evaluate(() => document.activeElement?.tagName ?? 'BODY');
+const CONTROLES = ['INPUT', 'BUTTON', 'A', 'SELECT', 'TEXTAREA'];
 const historico = (page: Page) =>
   page.evaluate(() => (window as unknown as { estadosIntro: string[] }).estadosIntro);
 
@@ -46,6 +50,20 @@ async function esperarFim(page: Page) {
   await expect(overlay(page)).toHaveCount(0);
 }
 
+/** Entra com a conta de teste fixa, depois que a intro do login termina. */
+async function entrar(page: Page) {
+  if (!email || !password) {
+    throw new Error('Defina USER_TEST_EMAIL e USER_TEST_PASSWORD no ambiente.');
+  }
+
+  await page.goto('/login');
+  await esperarFim(page);
+  await page.locator('input[type=email]').fill(email);
+  await page.locator('input[type=password]').fill(password);
+  await page.locator('button[type=submit]').click();
+  await expect(page.getByRole('button', { name: 'Abrir menu' })).toBeVisible({ timeout: 30_000 });
+}
+
 test.beforeAll(async ({ browser }) => {
   // No servidor de desenvolvimento, a primeira compilação estoura o prazo de carga da intro.
   const page = await browser.newPage();
@@ -70,6 +88,57 @@ test('intro: sessão nova toca uma vez, só com arquivos do próprio app', async
   for (const url of pedidos) expect(new URL(url).origin).toBe(new URL(baseURL!).origin);
 });
 
+test('intro: teclado não alcança o conteúdo enquanto a intro está na tela', async ({ page }) => {
+  const campoEmail = page.locator('input[type=email]');
+  await page.goto('/login');
+  await expect(estado(page)).toHaveAttribute('data-intro', 'tocando');
+  await expect(campoEmail).toBeAttached();
+
+  for (let i = 0; i < 5; i += 1) {
+    await page.keyboard.press('Tab');
+    expect(CONTROLES).not.toContain(await focado(page));
+  }
+  await campoEmail.focus();
+  await expect(campoEmail).not.toBeFocused();
+  await expect(conteudo(page)).toHaveAttribute('inert', '');
+  // tudo acima precisa ter acontecido com a intro ainda na tela
+  await expect(estado(page)).toHaveAttribute('data-intro', 'tocando', { timeout: 1 });
+
+  await expect(estado(page)).toHaveAttribute('data-intro', 'concluida');
+  await expect(conteudo(page)).not.toHaveAttribute('inert');
+  await page.keyboard.press('Tab');
+  expect(CONTROLES).toContain(await focado(page));
+});
+
+test('intro: aviso aberto por cima da página também fica bloqueado', async ({ page, context }) => {
+  await entrar(page);
+
+  // aba nova toca a intro de novo; o aviso é simulado, sem mexer em dados
+  const aba = await context.newPage();
+  await aba.route('**/notifications/stream*', (route) =>
+    route.fulfill({
+      contentType: 'text/event-stream',
+      headers: { 'access-control-allow-origin': '*' },
+      body: 'event: duo_dissolved\ndata: {"partnerName":"Pessoa de teste"}\n\n',
+    }),
+  );
+  await aba.goto('/');
+
+  const botao = aba.getByRole('button', { name: 'Entendido, ir para meu acervo' });
+  await expect(botao).toBeAttached();
+  expect(await botao.evaluate((el) => !!el.closest('#conteudo-app'))).toBe(true);
+});
+
+test('intro: o aviso de licença do motor é público', async ({ request }) => {
+  const resposta = await request.get('/assets/rive/LICENSE.txt', { maxRedirects: 0 });
+
+  expect(resposta.status()).toBe(200);
+  const texto = await resposta.text();
+  expect(texto).toContain('Copyright (c) 2020-2021 Rive');
+  expect(texto).toContain('Copyright (c) 2021 Rive');
+  expect(texto).toContain('Permission is hereby granted');
+});
+
 test('intro: recarregar não repete', async ({ page }) => {
   await page.goto('/login');
   await esperarFim(page);
@@ -81,6 +150,7 @@ test('intro: recarregar não repete', async ({ page }) => {
 
   expect(await historico(page)).toEqual(['pulada']);
   expect(pedidos).toEqual([]);
+  await expect(conteudo(page)).not.toHaveAttribute('inert');
 });
 
 test('intro: não aparece em outras rotas', async ({ page }) => {
@@ -115,6 +185,7 @@ for (const [nome, rota] of [['arquivo', ARQUIVO], ['motor', MOTOR]]) {
     await page.goto('/login');
     await expect(estado(page)).toHaveAttribute('data-intro', 'pulada');
     await esperarFim(page);
+    await expect(conteudo(page)).not.toHaveAttribute('inert');
     await page.locator('input[type=email]').click();
 
     expect(await historico(page)).toEqual(['carregando', 'pulada']);
@@ -140,16 +211,7 @@ for (const { width, height, lado } of TELAS) {
 }
 
 test('intro: logado em sessão nova toca uma vez na home', async ({ page, context }) => {
-  if (!email || !password) {
-    throw new Error('Defina USER_TEST_EMAIL e USER_TEST_PASSWORD no ambiente.');
-  }
-
-  await page.goto('/login');
-  await esperarFim(page);
-  await page.locator('input[type=email]').fill(email);
-  await page.locator('input[type=password]').fill(password);
-  await page.locator('button[type=submit]').click();
-  await expect(page.getByRole('button', { name: 'Abrir menu' })).toBeVisible({ timeout: 30_000 });
+  await entrar(page);
   // o login não dispara a intro de novo
   expect(await historico(page)).not.toContain('pulada');
 

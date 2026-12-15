@@ -35,14 +35,15 @@ export default function RootLayout({
       <link rel="apple-touch-icon" href="/assets/logo-filmin.png" />
       <body className="h-full overflow-hidden bg-black text-white antialiased" suppressHydrationWarning>
         <script dangerouslySetInnerHTML={{ __html: INTRO_BOOT_SCRIPT }} />
-        <IntroGate />
-        <Providers>
-          <GroupGuard>
-            <div className="h-full overflow-y-auto overflow-x-hidden overscroll-none">
-              {children}
-            </div>
-          </GroupGuard>
-        </Providers>
+        <IntroGate>
+          <Providers>
+            <GroupGuard>
+              <div className="h-full overflow-y-auto overflow-x-hidden overscroll-none">
+                {children}
+              </div>
+            </GroupGuard>
+          </Providers>
+        </IntroGate>
       </body>
     </html>
   );
