@@ -10,6 +10,7 @@ import { getMyGroup, joinGroupByInviteCode, createDuoGroup, leaveDuoGroup, type 
 import { getProfile, updateProfile, GENERO_LABELS, type GeneroUsuario, type UpdateProfileInput } from '@/lib/api/profile';
 import { createClient } from '@/lib/supabase/client';
 import { ApiError } from '@/lib/api/client';
+import { CreditoIcone } from '@/components/streak/credito-icone';
 
 const GENERO_OPTIONS: { value: GeneroUsuario; label: string }[] = [
   { value: 'masculino', label: 'Masculino' },
@@ -620,6 +621,7 @@ export default function ConfiguracoesPage() {
           )}
         </Section>
 
+        <CreditoIcone />
       </div>
     </main>
   );

@@ -6,6 +6,7 @@ import { X, Check, HelpCircle } from 'lucide-react';
 import { useSetStreakTipo } from '@/lib/hooks/use-streak';
 import type { StreakTipo, Streak } from '@/types/streak';
 import { StreakFire, FIRE_TIERS, getFireTheme, getTierLabel } from './streak-fire';
+import { StreakFireEstatico } from './streak-fire-estatico';
 import { isFireActive } from '@/lib/streak-utils';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -148,7 +149,7 @@ function PainelVisuais({ sequenciaAtual }: { sequenciaAtual: number }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.28, delay: i * 0.055, ease: [0.22, 1, 0.36, 1] }}
           >
-            <StreakFire sequencia={tier.min === 0 ? 0 : tier.min} size={30} />
+            <StreakFireEstatico sequencia={tier.min === 0 ? 0 : tier.min} size={30} />
             <div className="flex-1">
               <div className="text-xs font-semibold text-white">{tier.label}</div>
               <div className="mt-0.5 text-[10px] text-zinc-500">

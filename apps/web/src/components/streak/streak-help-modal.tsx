@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ArrowLeft } from 'lucide-react';
 import type { StreakTipo } from '@/types/streak';
+import { StreakFireEstatico } from './streak-fire-estatico';
 
 // ─── Tipos tabs ───────────────────────────────────────────────────────────────
 
@@ -24,8 +25,8 @@ const STEP_COLORS: Record<StepStatus, { dot: string; bg: string; text: string }>
   reset: { dot: '#ef4444', bg: 'rgba(239,68,68,0.10)',  text: '#f87171' },
 };
 
-const STATUS_ICONS: Record<StepStatus, string> = {
-  on:    '🔥',
+// O passo "on" desenha o foguinho em SVG (ver Step).
+const STATUS_ICONS: Record<Exclude<StepStatus, 'on'>, string> = {
   off:   '⬜',
   wait:  '⏳',
   reset: '↩️',
@@ -63,7 +64,9 @@ function Step({ index, status, title, desc }: StepProps) {
       {/* Right column: content */}
       <div className="pb-4 pt-0.5">
         <div className="flex items-center gap-1.5">
-          <span>{STATUS_ICONS[status]}</span>
+          {status === 'on'
+            ? <StreakFireEstatico sequencia={1} size={16} />
+            : <span>{STATUS_ICONS[status]}</span>}
           <span className="text-xs font-semibold text-white">{title}</span>
         </div>
         <p className="mt-0.5 text-[11px] leading-relaxed text-zinc-500">{desc}</p>
