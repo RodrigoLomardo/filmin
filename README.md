@@ -38,6 +38,11 @@ Antes de subir, crie os arquivos de ambiente a partir dos exemplos:
 - `apps/api/.env` a partir de `apps/api/.env.example`
 - `apps/web/.env` a partir de `apps/web/.env.example` (a `ANON_KEY` local aparece em `npm run db:status`)
 
+A intro de abertura aparece em `/` e `/login`, uma vez por sessão do navegador. O motor da
+animação é copiado para `apps/web/public/assets/rive/` por um script que roda antes de `dev` e
+`build` (os `.wasm` não são versionados). Os avisos de licença MIT do motor e da integração estão em
+[`apps/web/public/assets/rive/LICENSE.txt`](apps/web/public/assets/rive/LICENSE.txt).
+
 Para conferir:
 
 - `GET http://localhost:3001/health` responde se a API está no ar
@@ -73,8 +78,8 @@ Apenas os **nomes**. Os valores ficam em arquivos `.env` locais (não versionado
 
 ## Testes
 
-- `apps/web`: 1 teste e2e com Playwright (`apps/web/e2e/`), que faz login e confere a home. Rode com `npm run test:e2e` (detalhes e variáveis no [`AGENTS.md`](AGENTS.md)).
-- CI: o GitHub Actions (`.github/workflows/e2e.yml`) roda esse teste em PRs para `develop`.
+- `apps/web`: testes e2e com Playwright (`apps/web/e2e/`): login, busca e intro de abertura. Rode com `npm run test:e2e` (detalhes e variáveis no [`AGENTS.md`](AGENTS.md)).
+- CI: o GitHub Actions (`.github/workflows/e2e.yml`) roda esses testes em PRs para `develop`.
 - `apps/api`: há configuração do Jest, mas nenhum script `test` no `package.json`. Existe um único teste e2e (`apps/api/test/app.e2e-spec.ts`) que espera `Hello World!` em `/` e provavelmente está desatualizado.
 
 Além disso, a validação é manual, mais `npm run lint` e `npm run db:check`.
@@ -118,7 +123,7 @@ flowchart LR
 | Design | Só quando há tela, e é aprovado antes de implementar |
 | Animação | Só quando solicitada |
 | Implementação | Em branch própria, com PR para `develop` |
-| Testes | Como usuário, com Playwright no GitHub Actions. Hoje há 1 teste, de login (ver [Testes](#testes)) |
+| Testes | Como usuário, com Playwright no GitHub Actions. Hoje cobrem login, busca e intro (ver [Testes](#testes)) |
 | Revisão | Qualidade e segurança do PR |
 
 - Se uma etapa reprovar, a mudança volta à etapa anterior, com o motivo registrado na issue.
