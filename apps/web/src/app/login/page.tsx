@@ -217,8 +217,6 @@ export default function LoginPage() {
         }
         const group = await getMyGroup().catch(() => null);
         if (group) {
-          sessionStorage.removeItem('splash_shown');
-          sessionStorage.removeItem('splashShown');
           router.replace('/');
         } else {
           router.replace('/onboarding');
@@ -249,8 +247,6 @@ export default function LoginPage() {
         }
         const group = await getMyGroup().catch(() => null);
         if (group) {
-          sessionStorage.removeItem('splash_shown');
-          sessionStorage.removeItem('splashShown');
           router.replace('/');
         } else {
           router.replace('/onboarding');

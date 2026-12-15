@@ -127,6 +127,7 @@ export function DuoDissolvedModal({ open, partnerName, onClose }: Props) {
         </>
       )}
     </AnimatePresence>,
-    document.body,
+    // dentro do conteúdo do app, para ficar inerte junto com ele durante a intro
+    document.getElementById('conteudo-app') ?? document.body,
   );
 }
