@@ -106,8 +106,13 @@ test('intro: teclado não alcança o conteúdo enquanto a intro está na tela', 
 
   await expect(estado(page)).toHaveAttribute('data-intro', 'concluida');
   await expect(conteudo(page)).not.toHaveAttribute('inert');
-  await page.keyboard.press('Tab');
-  expect(CONTROLES).toContain(await focado(page));
+  // em desenvolvimento há um botão do framework fora do app, que pode receber o primeiro Tab
+  await expect
+    .poll(async () => {
+      await page.keyboard.press('Tab');
+      return page.evaluate(() => !!document.activeElement?.closest('#conteudo-app'));
+    })
+    .toBe(true);
 });
 
 test('intro: aviso aberto por cima da página também fica bloqueado', async ({ page, context }) => {
