@@ -3,13 +3,16 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/copiar-motor-intro.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/copiar-motor-intro.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@rive-app/react-canvas-lite": "4.44.0",
     "@supabase/ssr": "^0.10.0",
     "@supabase/supabase-js": "^2.101.1",
     "@tanstack/react-query": "^5.91.3",

@@ -32,6 +32,10 @@ body {
   font-family: 'DM Sans', Arial, Helvetica, sans-serif;
 }
 
+html[data-intro='pulada'] [data-intro-overlay] {
+  display: none;
+}
+
 a {
   color: inherit;
   text-decoration: none;

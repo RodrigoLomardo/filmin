@@ -45,3 +45,6 @@ next-env.d.ts
 /test-results/
 /resultado-bruto/
 /resumo-e2e/
+
+# motor da animação de abertura, copiado antes de dev/build
+/public/assets/rive/*.wasm
