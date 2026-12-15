@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { useCounted } from '../use-counted';
 import { STREAK_LABELS } from '../constants';
 import type { RetroData } from '@/types/stats';
+import { StreakFire } from '@/components/streak/streak-fire';
 
 interface SlideStreakProps {
   data: RetroData;
@@ -31,7 +32,7 @@ export function SlideStreak({ data, active }: SlideStreakProps) {
         animate={active ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.8 }}
         transition={{ delay: 0.2, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       >
-        <span className="text-5xl">🔥</span>
+        <StreakFire sequencia={data.streak} isActive={data.streak > 0} size={72} />
         <div className="flex items-baseline gap-2">
           <span className="font-cormorant text-8xl font-light leading-none text-orange-400 md:text-9xl">
             {streak}
