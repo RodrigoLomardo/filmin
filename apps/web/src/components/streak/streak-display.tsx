@@ -44,7 +44,8 @@ export function StreakDisplay({ onModalOpenChange }: StreakDisplayProps) {
         <StreakFire sequencia={streak.sequenciaAtual} isActive={active} size={28} />
         <motion.span
           key={streak.sequenciaAtual}
-          className="text-sm font-semibold tabular-nums text-white"
+          // top: desce o algarismo até o centro da chama visível (6% abaixo do centro da caixa de 28 px)
+          className="relative top-[1.7px] text-lg font-semibold leading-none tabular-nums text-white"
           initial={{ y: -5, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.22, ease: 'easeOut' }}
