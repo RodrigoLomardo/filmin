@@ -283,11 +283,11 @@ export function StreakModal({ open, onClose, onHelp, streak }: StreakModalProps)
 
                 {/* Fire hero */}
                 <div className="mb-6 flex flex-col items-center gap-2.5">
-                  <StreakFire sequencia={streak.sequenciaAtual} isActive={active} size={68} />
+                  <StreakFire sequencia={streak.sequenciaAtual} isActive={active} size={80} />
                   <div className="text-center">
                     <motion.div
                       key={streak.sequenciaAtual}
-                      className="text-5xl font-bold tabular-nums text-white"
+                      className="text-5xl font-semibold tabular-nums text-white"
                       initial={{ scale: 0.75, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
                       transition={{ type: 'spring', damping: 12, stiffness: 280 }}

@@ -329,7 +329,8 @@ export default function ProfilePage() {
                 isActive={profile.streakSequencia > 0}
                 size={26}
               />
-              <span className="text-sm font-semibold text-white tabular-nums">
+              {/* top: alinha o algarismo ao centro da chama visível (e não ao centro da caixa) */}
+              <span className="translate-y-[2.4px] text-base font-semibold leading-none text-white tabular-nums">
                 {profile.streakSequencia}
               </span>
             </div>
