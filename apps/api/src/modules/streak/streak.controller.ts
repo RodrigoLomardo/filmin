@@ -22,18 +22,22 @@ export class StreakController {
   @ApiOperation({ summary: 'Buscar streak do grupo atual' })
   getMyStreak(@CurrentUser() user: AuthenticatedUser) {
     const groupId = this.requireGroupId(user);
-    return this.streakService.getOrCreate(groupId);
+    return this.streakService.getVigente(groupId);
   }
 
   @Patch('tipo')
-  @ApiOperation({ summary: 'Alterar tipo do streak (reset obrigatório)' })
+  @ApiOperation({
+    summary: 'Alterar tipo do streak (reset obrigatório)',
+    description: 'Devolve a mesma visão de GET /streak, calculada logo após a troca.',
+  })
   @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
-  setTipo(
+  async setTipo(
     @CurrentUser() user: AuthenticatedUser,
     @Body() dto: SetStreakTipoDto,
   ) {
     const groupId = this.requireGroupId(user);
-    return this.streakService.setTipo(groupId, dto.tipo);
+    await this.streakService.setTipo(groupId, dto.tipo);
+    return this.streakService.getVigente(groupId);
   }
 
   private requireGroupId(user: AuthenticatedUser): string {
