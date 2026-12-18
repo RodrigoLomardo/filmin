@@ -83,7 +83,7 @@ export class TemporadasService {
 
     await this.recalculateNotaGeralSerie(watchItem.id);
 
-    void this.streakService.registerActivity(groupId);
+    await this.streakService.registerActivitySafely(groupId);
 
     return await this.temporadaRepository.findOne({
       where: { id: savedTemporada.id },
@@ -165,7 +165,7 @@ export class TemporadasService {
 
     await this.recalculateNotaGeralSerie(temporada.watchItemId);
 
-    void this.streakService.registerActivity(groupId);
+    await this.streakService.registerActivitySafely(groupId);
 
     return await this.temporadaRepository.findOne({
       where: { id: updatedTemporada.id },
