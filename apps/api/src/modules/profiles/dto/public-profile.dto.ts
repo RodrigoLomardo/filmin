@@ -26,7 +26,10 @@ export class PublicProfileDto {
   isPrivate: boolean;
   groupTipo: string | null;
   duoPartner: DuoPartnerDto | null;
+  /** Sequência vigente do grupo principal (0 se vencida). */
   streakSequencia: number;
+  /** Foguinho aceso: o período atual já foi cumprido. */
+  streakAceso: boolean;
   stats: PublicProfileStatsDto;
   viewersCount: number;
   recentWatched: RecentWatchedItemDto[];

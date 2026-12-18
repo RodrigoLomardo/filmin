@@ -62,7 +62,7 @@ async function simular(sequencia: number, ativo: boolean) {
     r.fulfill({
       json: {
         id: 'p1', firstName: 'Pessoa', lastName: 'Teste', isPrivate: false, groupTipo: 'solo', duoPartner: null,
-        streakSequencia: ativo ? sequencia : 0, stats: { filmes: 1, series: 2, livros: 3 }, viewersCount: 0,
+        streakSequencia: ativo ? sequencia : 0, streakAceso: ativo, stats: { filmes: 1, series: 2, livros: 3 }, viewersCount: 0,
         recentWatched: [],
       },
     }),

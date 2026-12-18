@@ -15,6 +15,7 @@ import { ProfileViewersResponseDto } from './dto/profile-viewers.dto';
 import { GroupMember } from '../groups/entities/group-member.entity';
 import { WatchItem } from '../watch-items/entities/watch-item.entity';
 import { Streak } from '../streak/streak.entity';
+import { computeStreakView } from '../streak/streak.utils';
 import { WatchItemStatus } from '../../common/enums/watch-item-status.enum';
 import { WatchItemTipo } from '../../common/enums/watch-item-tipo.enum';
 import { GroupTipo } from '../../common/enums/group-tipo.enum';
@@ -169,12 +170,23 @@ export class ProfilesService {
       }
     }
 
+    // mesma função da leitura de GET /streak: número vigente e aceso/apagado
     let streakSequencia = 0;
+    let streakAceso = false;
     if (primaryGroupId) {
       const streak = await this.streakRepo.findOne({
         where: { groupId: primaryGroupId },
       });
-      streakSequencia = streak?.sequenciaAtual ?? 0;
+      if (streak) {
+        const vigente = computeStreakView(
+          streak.tipo,
+          streak.sequenciaAtual,
+          streak.ultimoRegistroEm,
+          new Date(),
+        );
+        streakSequencia = vigente.sequenciaAtual;
+        streakAceso = vigente.periodoAtualValido;
+      }
     }
 
     const stats = await this.getStats(profileId);
@@ -209,6 +221,7 @@ export class ProfilesService {
       groupTipo,
       duoPartner,
       streakSequencia,
+      streakAceso,
       stats,
       viewersCount,
       recentWatched,

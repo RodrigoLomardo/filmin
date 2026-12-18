@@ -223,7 +223,7 @@ test('perfil de outra pessoa: ícone novo, sem emoji', async () => {
     rota.fulfill({
       json: {
         id: 'p1', firstName: 'Pessoa', lastName: 'Teste', isPrivate: false, groupTipo: 'solo', duoPartner: null,
-        streakSequencia: 12, stats: { filmes: 1, series: 2, livros: 3 }, viewersCount: 0, recentWatched: [],
+        streakSequencia: 12, streakAceso: true, stats: { filmes: 1, series: 2, livros: 3 }, viewersCount: 0, recentWatched: [],
       },
     }),
   );
