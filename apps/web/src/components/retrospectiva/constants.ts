@@ -9,11 +9,11 @@ export const PERIOD_LABELS: Record<RetroPeriod, string> = {
 
 export const STREAK_LABELS: Record<
   RetroData['streakTipo'],
-  { singular: string; plural: string; short: string; subtitle: string }
+  { singular: string; plural: string; short: string; subtitle: string; recorde: string }
 > = {
-  daily:   { singular: 'dia',           plural: 'dias',            short: 'd',  subtitle: 'assistindo dias consecutivos' },
-  weekend: { singular: 'fim de semana', plural: 'fins de semana',  short: 'fs', subtitle: 'fins de semana consecutivos' },
-  monthly: { singular: 'mês',           plural: 'meses',           short: 'm',  subtitle: 'meses consecutivos assistindo' },
+  daily:   { singular: 'dia',           plural: 'dias',            short: 'd',  subtitle: 'assistindo dias consecutivos', recorde: 'Recorde geral do modo diário, desde que ele começou. Não muda com o período escolhido.' },
+  weekend: { singular: 'fim de semana', plural: 'fins de semana',  short: 'fs', subtitle: 'fins de semana consecutivos', recorde: 'Recorde geral do modo fim de semana, desde que ele começou. Não muda com o período escolhido.' },
+  monthly: { singular: 'mês',           plural: 'meses',           short: 'm',  subtitle: 'meses consecutivos assistindo', recorde: 'Recorde geral do modo mensal, desde que ele começou. Não muda com o período escolhido.' },
 };
 
 export const slideVariants = {
