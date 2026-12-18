@@ -178,11 +178,14 @@ export class ProfilesService {
         where: { groupId: primaryGroupId },
       });
       if (streak) {
+        // instante obtido depois da consulta e nunca antes do último registro lido (#57)
+        const lida = streak.ultimoRegistroEm;
+        const agora = new Date();
         const vigente = computeStreakView(
           streak.tipo,
           streak.sequenciaAtual,
-          streak.ultimoRegistroEm,
-          new Date(),
+          lida,
+          lida && agora.getTime() < lida.getTime() ? lida : agora,
         );
         streakSequencia = vigente.sequenciaAtual;
         streakAceso = vigente.periodoAtualValido;

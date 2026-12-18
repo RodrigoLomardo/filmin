@@ -1,3 +1,6 @@
+import { getRepositoryToken } from '@nestjs/typeorm';
+import { Streak } from '../streak/streak.entity';
+import { StreakService } from '../streak/streak.service';
 import { api, createGroup, createUser, Ctx, startApp, User } from '../../../test/support/app';
 
 // Perfil de outra pessoa mostra o mesmo número e aceso/apagado que a home (issue #43).
@@ -107,5 +110,33 @@ describe('foguinho no perfil', () => {
     expect(res.text).not.toContain('Mario');
     expect(res.text).not.toContain('Reservado');
     expect(res.text).not.toContain(privada.id);
+  });
+
+  it('atividade gravada durante a leitura do perfil, na virada, aparece (mesma regra do GET /streak)', async () => {
+    await salva({ tipo: 'daily', sequenciaAtual: 2, maiorSequencia: 5, ultimoRegistroEm: new Date('2026-12-18T15:00:00Z') });
+    agora('2026-12-19T02:59:59.999Z');
+
+    const repo = ctx.app.get(getRepositoryToken(Streak));
+    const original = repo.findOne.bind(repo);
+    let liberar!: () => void;
+    let chegou!: () => void;
+    const aberto = new Promise<void>((r) => (liberar = r));
+    const parou = new Promise<void>((r) => (chegou = r));
+    jest.spyOn(repo, 'findOne').mockImplementationOnce(async (opcoes) => {
+      chegou();
+      await aberto;
+      return original(opcoes);
+    });
+
+    const leitura = api(ctx, observador).get(`/profiles/${dona.id}/public`).then((r) => r);
+    await parou; // a consulta está pausada, com o relógio ainda antes da virada
+    jest.setSystemTime(new Date('2026-12-19T03:00:00.000Z'));
+    await ctx.app.get(StreakService).registerActivity(groupId);
+    liberar();
+
+    const res = await leitura;
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ streakSequencia: 3, streakAceso: true });
+    jest.restoreAllMocks();
   });
 });
