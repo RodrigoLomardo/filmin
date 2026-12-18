@@ -50,6 +50,16 @@ export function SlideStreak({ data, active }: SlideStreakProps) {
       >
         {labels.subtitle}
       </motion.p>
+
+      <motion.p
+        data-recorde-geral
+        className="max-w-xs text-xs leading-relaxed text-zinc-500"
+        initial={{ opacity: 0 }}
+        animate={active ? { opacity: 1 } : { opacity: 0 }}
+        transition={{ delay: 0.6 }}
+      >
+        {labels.recorde}
+      </motion.p>
     </div>
   );
 }

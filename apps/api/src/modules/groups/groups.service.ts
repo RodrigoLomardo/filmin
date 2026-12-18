@@ -13,6 +13,7 @@ import { Group } from './entities/group.entity';
 import { GroupMember } from './entities/group-member.entity';
 import { WatchItem } from '../watch-items/entities/watch-item.entity';
 import { Temporada } from '../temporadas/entities/temporada.entity';
+import { Streak } from '../streak/streak.entity';
 import type { GroupMeResponse } from './interfaces/group-me-response.interface';
 import type { JoinGroupResponse } from './interfaces/join-group-response.interface';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -194,7 +195,10 @@ export class GroupsService {
           await manager.delete(WatchItem, duoItemIds);
         }
 
-        // 5. Remove membros e deleta o grupo
+        // 5. Apaga a sequência (foguinho) da dupla; streaks não tem FK para groups
+        await manager.delete(Streak, { groupId: duoGroupId });
+
+        // 6. Remove membros e deleta o grupo
         await manager.delete(GroupMember, { groupId: duoGroupId });
         await manager.delete(Group, { id: duoGroupId });
       });

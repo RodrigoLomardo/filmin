@@ -166,7 +166,7 @@ filmin/
   - Notas médias (por membro no Duo)
   - Item destaque (melhor/pior avaliado)
   - Tempo de tela estimado (filme = 2h, série = 10h médio)
-  - Maior streak do período
+  - Maior streak: recorde geral do modo atual (desde a última troca de modo), igual em qualquer período
 - Performance crítica: queries agregadas — considerar cache no futuro
 
 ### `notifications`

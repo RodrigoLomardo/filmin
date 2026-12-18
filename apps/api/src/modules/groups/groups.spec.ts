@@ -74,3 +74,66 @@ describe('grupos', () => {
     expect(await members()).toBe(1);
   });
 });
+
+describe('sair da dupla e a sequência', () => {
+  let ctx: Ctx;
+  let ana: User;
+  let bruno: User;
+  let duoId: string;
+  let soloAna: string;
+  let soloBruno: string;
+
+  const streaks = () => ctx.db.getRepository('Streak');
+  const seed = (groupId: string, maiorSequencia: number) =>
+    streaks().save({ groupId, tipo: 'daily', sequenciaAtual: maiorSequencia, maiorSequencia });
+  const leave = () => api(ctx, ana).post('/groups/leave-duo');
+
+  beforeEach(async () => {
+    ctx = await startApp();
+    ana = await createUser(ctx, { firstName: 'Ana' });
+    bruno = await createUser(ctx, { firstName: 'Bruno' });
+    soloAna = await createGroup(ctx, 'solo', [ana]);
+    soloBruno = await createGroup(ctx, 'solo', [bruno]);
+    duoId = await createGroup(ctx, 'duo', [ana, bruno], 'DUOS2345');
+    await seed(duoId, 7);
+    await seed(soloAna, 3);
+    await seed(soloBruno, 5);
+  });
+
+  afterEach(async () => ctx?.close());
+
+  it('apaga a sequência da dupla e preserva as dos grupos solo', async () => {
+    await leave().expect(200);
+
+    expect(await streaks().countBy({ groupId: duoId })).toBe(0);
+    expect(await ctx.db.getRepository('Group').countBy({ id: duoId })).toBe(0);
+    expect((await streaks().findOneByOrFail({ groupId: soloAna })).maiorSequencia).toBe(3);
+    expect((await streaks().findOneByOrFail({ groupId: soloBruno })).maiorSequencia).toBe(5);
+  });
+
+  it('quem ficou recebe a sequência do seu grupo solo na home', async () => {
+    await leave().expect(200);
+
+    const res = await api(ctx, bruno).get('/streak').expect(200);
+    expect(res.body.maiorSequencia).toBe(5);
+    expect(res.body.sequenciaAtual).toBe(5);
+  });
+
+  it('se a transação falhar, a sequência da dupla continua', async () => {
+    // força falha no último passo (apagar o grupo)
+    await ctx.db.query(`
+      CREATE FUNCTION bloqueia_grupo() RETURNS trigger AS $$
+      BEGIN RAISE EXCEPTION 'falha forçada'; END; $$ LANGUAGE plpgsql`);
+    await ctx.db.query(
+      `CREATE TRIGGER bloqueia BEFORE DELETE ON groups FOR EACH ROW EXECUTE FUNCTION bloqueia_grupo()`,
+    );
+    const erro = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    const res = await leave();
+    erro.mockRestore();
+
+    expect(res.status).toBe(500);
+    expect((await streaks().findOneByOrFail({ groupId: duoId })).maiorSequencia).toBe(7);
+    expect(await ctx.db.getRepository('Group').countBy({ id: duoId })).toBe(1);
+  });
+});
