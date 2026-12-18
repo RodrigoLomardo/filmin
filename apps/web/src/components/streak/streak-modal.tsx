@@ -62,7 +62,8 @@ function ConfirmReset({
         <p className="mt-1 text-xs leading-relaxed text-zinc-400">
           Alterar para{' '}
           <span className="font-medium text-white">{TIPO_LABELS[tipoSelecionado]}</span>{' '}
-          vai zerar sua sequência atual.
+          vai zerar sua sequência atual <span className="font-medium text-white">e o seu recorde</span>{' '}
+          (a maior sequência). O recorde não volta depois. A contagem recomeça do zero no novo modo.
         </p>
       </div>
       <div className="flex gap-2">

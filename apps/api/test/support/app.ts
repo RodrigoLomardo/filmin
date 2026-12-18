@@ -122,12 +122,13 @@ export async function createGroup(
 }
 
 export function api(ctx: Ctx, user?: User) {
-  const send = (method: 'get' | 'post', path: string) => {
+  const send = (method: 'get' | 'post' | 'patch', path: string) => {
     const req = request(ctx.app.getHttpServer())[method](path);
     return user ? req.set('Authorization', `Bearer ${user.token}`) : req;
   };
   return {
     get: (path: string) => send('get', path),
     post: (path: string) => send('post', path),
+    patch: (path: string, body: object) => send('patch', path).send(body),
   };
 }
