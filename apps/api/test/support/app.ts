@@ -128,7 +128,7 @@ export function api(ctx: Ctx, user?: User) {
   };
   return {
     get: (path: string) => send('get', path),
-    post: (path: string) => send('post', path),
+    post: (path: string, body?: object) => (body ? send('post', path).send(body) : send('post', path)),
     patch: (path: string, body: object) => send('patch', path).send(body),
   };
 }

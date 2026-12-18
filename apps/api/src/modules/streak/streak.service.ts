@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { StreakTipo } from '../../common/enums/streak-tipo.enum';
@@ -25,6 +25,8 @@ export interface StreakVigente {
 
 @Injectable()
 export class StreakService {
+  private readonly logger = new Logger(StreakService.name);
+
   constructor(
     @InjectRepository(Streak)
     private readonly streakRepository: Repository<Streak>,
@@ -56,21 +58,38 @@ export class StreakService {
   }
 
   async getOrCreate(groupId: string): Promise<Streak> {
-    let streak = await this.streakRepository.findOne({ where: { groupId } });
+    const existing = await this.streakRepository.findOne({ where: { groupId } });
+    if (existing) return existing;
 
-    if (!streak) {
-      streak = this.streakRepository.create({
+    // Insere ignorando conflito: se outra chamada criou a linha primeiro, lemos a dela.
+    await this.streakRepository
+      .createQueryBuilder()
+      .insert()
+      .values({
         groupId,
         tipo: StreakTipo.DAILY,
         sequenciaAtual: 0,
         maiorSequencia: 0,
         ultimoRegistroEm: null,
         periodoAtualValido: false,
-      });
-      streak = await this.streakRepository.save(streak);
-    }
+      })
+      .orIgnore()
+      .execute();
 
-    return streak;
+    return this.streakRepository.findOneByOrFail({ groupId });
+  }
+
+  /**
+   * Registra a atividade esperando a gravação, para a resposta já refletir o foguinho.
+   * Uma falha aqui não derruba a operação do item: vira um log genérico e segue.
+   */
+  async registerActivitySafely(groupId: string): Promise<void> {
+    try {
+      await this.registerActivity(groupId);
+    } catch (error) {
+      const motivo = error instanceof Error ? error.name : 'erro desconhecido';
+      this.logger.warn(`Não foi possível registrar a atividade do foguinho (${motivo}).`);
+    }
   }
 
   async registerActivity(groupId: string): Promise<Streak> {
