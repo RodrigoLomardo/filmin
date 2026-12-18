@@ -32,9 +32,18 @@ export class StreakService {
     private readonly streakRepository: Repository<Streak>,
   ) {}
 
-  /** Leitura sem gravação: não cria nem altera linha no banco. */
-  async getVigente(groupId: string, now: Date = new Date()): Promise<StreakVigente> {
+  /**
+   * Leitura sem gravação: não cria nem altera linha no banco.
+   * O instante é obtido DEPOIS da consulta e nunca fica antes do último registro lido,
+   * para o estado ser calculado sobre o mesmo recorte da linha (uma atividade gravada
+   * durante a consulta não pode virar "registro no futuro" e zerar a resposta).
+   * `agora` só existe para testes.
+   */
+  async getVigente(groupId: string, agora?: Date): Promise<StreakVigente> {
     const streak = await this.streakRepository.findOne({ where: { groupId } });
+    let now = agora ?? new Date();
+    const ultimo = streak?.ultimoRegistroEm ?? null;
+    if (ultimo && now.getTime() < ultimo.getTime()) now = ultimo;
     const tipo = streak?.tipo ?? StreakTipo.DAILY;
     const view = computeStreakView(
       tipo,

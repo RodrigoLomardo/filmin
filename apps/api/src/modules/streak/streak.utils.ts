@@ -39,14 +39,35 @@ function civilOf(date: Date): CivilDate {
   return { year: w.getUTCFullYear(), month: w.getUTCMonth(), day: w.getUTCDate() };
 }
 
-/** Instante em que começa o dia `civil` (0h) em São Paulo. */
+/**
+ * Instante em que começa o dia `civil` em São Paulo: o primeiro instante cuja hora de
+ * parede já é daquela data. Quando a 0h não existe (horário de verão antigo, ex.:
+ * 4/11/2018, que pulou de 0h para 1h), é o primeiro instante válido do dia (1h), nunca
+ * um instante do dia anterior. Quando a hora se repete (ex.: 17/2/2019, 23h do dia 16
+ * ocorre duas vezes), é a 0h do dia seguinte, sem lacuna. Funciona para qualquer data;
+ * em 2026 e 2027 (sem horário de verão) o resultado é sempre 0h = 03:00 UTC.
+ */
 function startOfCivilDay(civil: CivilDate): Date {
   const guess = Date.UTC(civil.year, civil.month, civil.day);
   const offset1 = wallClockMs(guess) - guess;
   let instant = guess - offset1;
   const offset2 = wallClockMs(instant) - instant;
   if (offset2 !== offset1) instant = guess - offset2;
-  return new Date(instant);
+
+  // Caminho rápido: 0h existe e é o primeiro instante do dia.
+  if (wallClockMs(instant) === guess && wallClockMs(instant - 1000) < guess) {
+    return new Date(instant);
+  }
+
+  // 0h pulada (ou deslocada): busca, em segundos, o primeiro instante com hora de parede >= 0h.
+  let lo = guess - 12 * 3600_000; // hora de parede ainda anterior
+  let hi = guess + 12 * 3600_000; // hora de parede já dentro do dia
+  while (hi - lo > 1000) {
+    const mid = lo + Math.floor((hi - lo) / 2000) * 1000;
+    if (wallClockMs(mid) >= guess) hi = mid;
+    else lo = mid;
+  }
+  return new Date(hi);
 }
 
 function addDays(civil: CivilDate, days: number): CivilDate {

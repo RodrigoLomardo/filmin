@@ -148,3 +148,38 @@ describe('estado vigente por modo', () => {
     expect(computeStreakView(StreakTipo.DAILY, 2, ultimo, D('2026-12-20T03:00:00Z')).sequenciaAtual).toBe(0);
   });
 });
+
+// Horário de verão antigo de São Paulo (issue #60): datas fixas, resultado em UTC escrito no teste.
+describe('início do dia com horário de verão antigo', () => {
+  it('4/11/2018: a 0h não existiu; o dia começa à 1h local (03:00 UTC), não às 23h do dia 3', () => {
+    expect(iso(getStartOfPeriod(StreakTipo.DAILY, D('2018-11-04T12:00:00Z')))).toBe('2018-11-04T03:00:00.000Z');
+    expect(iso(getStartOfNextPeriod(StreakTipo.DAILY, D('2018-11-03T12:00:00Z')))).toBe('2018-11-04T03:00:00.000Z');
+  });
+
+  it('4/11/2018: instantes antes e depois da 1h local pertencem ao mesmo período diário', () => {
+    const primeiro = D('2018-11-04T03:00:00Z'); // 1h local, primeiro instante válido
+    const tarde = D('2018-11-04T20:00:00Z');
+    expect(isSamePeriod(StreakTipo.DAILY, primeiro, tarde)).toBe(true);
+    expect(isSamePeriod(StreakTipo.DAILY, D('2018-11-04T02:59:59Z'), primeiro)).toBe(false); // 23h59 do dia 3
+    expect(isConsecutivePeriod(StreakTipo.DAILY, D('2018-11-04T02:59:59Z'), primeiro)).toBe(true);
+  });
+
+  it('17/2/2019: a hora de 23h se repete; os dias 16 e 17 são consecutivos, sem lacuna nem repetição', () => {
+    const dia16 = D('2019-02-16T12:00:00Z');
+    const primeira23h = D('2019-02-17T01:30:00Z'); // 23h30 local, primeira vez
+    const segunda23h = D('2019-02-17T02:30:00Z'); // 23h30 local, de novo
+    const dia17 = D('2019-02-17T03:00:00Z'); // 0h do dia 17
+    expect(iso(getStartOfNextPeriod(StreakTipo.DAILY, dia16))).toBe('2019-02-17T03:00:00.000Z');
+    expect(isSamePeriod(StreakTipo.DAILY, dia16, primeira23h)).toBe(true);
+    expect(isSamePeriod(StreakTipo.DAILY, dia16, segunda23h)).toBe(true);
+    expect(isSamePeriod(StreakTipo.DAILY, primeira23h, segunda23h)).toBe(true);
+    expect(isConsecutivePeriod(StreakTipo.DAILY, segunda23h, dia17)).toBe(true);
+    expect(isConsecutivePeriod(StreakTipo.DAILY, primeira23h, dia17)).toBe(true);
+  });
+
+  it('dias comuns de 2026 e 2027 seguem em 0h = 03:00 UTC', () => {
+    expect(iso(getStartOfPeriod(StreakTipo.DAILY, D('2026-12-18T15:00:00Z')))).toBe('2026-12-18T03:00:00.000Z');
+    expect(iso(getStartOfPeriod(StreakTipo.DAILY, D('2027-03-10T15:00:00Z')))).toBe('2027-03-10T03:00:00.000Z');
+    expect(iso(getStartOfPeriod(StreakTipo.MONTHLY, D('2027-06-20T15:00:00Z')))).toBe('2027-06-01T03:00:00.000Z');
+  });
+});
