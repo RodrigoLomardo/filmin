@@ -101,43 +101,75 @@ export class StreakService {
     }
   }
 
+  /**
+   * Registra a atividade sob bloqueio da linha (`FOR UPDATE`): ler, calcular e gravar
+   * acontecem na mesma transação, então nenhuma gravação usa uma versão que já mudou.
+   * O instante é obtido DEPOIS do bloqueio e nunca fica antes do último registro, logo
+   * `ultimoRegistroEm`, a sequência e o recorde nunca diminuem por uma gravação atrasada.
+   * Transação curta: sem chamadas externas dentro dela. `setTipo` bloqueia a mesma linha.
+   */
   async registerActivity(groupId: string): Promise<Streak> {
-    const streak = await this.getOrCreate(groupId);
-    const now = new Date();
+    await this.getOrCreate(groupId);
 
-    if (!isValidActivityDay(streak.tipo, now)) {
-      return streak;
-    }
+    return this.streakRepository.manager.transaction(async (em) => {
+      const streak = await em.findOneOrFail(Streak, {
+        where: { groupId },
+        lock: { mode: 'pessimistic_write' },
+      });
+      const now = instanteNaoAnterior(streak.ultimoRegistroEm);
 
-    const update = computeStreakUpdate(
-      streak.tipo,
-      streak.sequenciaAtual,
-      streak.maiorSequencia,
-      streak.ultimoRegistroEm,
-      now,
-    );
+      if (!isValidActivityDay(streak.tipo, now)) {
+        return streak;
+      }
 
-    streak.sequenciaAtual = update.sequenciaAtual;
-    streak.maiorSequencia = update.maiorSequencia;
-    streak.periodoAtualValido = update.periodoAtualValido;
-    streak.ultimoRegistroEm = now;
+      const update = computeStreakUpdate(
+        streak.tipo,
+        streak.sequenciaAtual,
+        streak.maiorSequencia,
+        streak.ultimoRegistroEm,
+        now,
+      );
 
-    return this.streakRepository.save(streak);
+      streak.sequenciaAtual = update.sequenciaAtual;
+      streak.maiorSequencia = Math.max(streak.maiorSequencia, update.maiorSequencia);
+      streak.periodoAtualValido = update.periodoAtualValido;
+      streak.ultimoRegistroEm = now;
+
+      return em.save(streak);
+    });
   }
 
+  /**
+   * Troca o modo sob o mesmo bloqueio de linha. Uma atividade que já estava gravando
+   * termina antes (e a troca zera tudo); uma que chega depois vale no modo novo.
+   * O modo antigo nunca volta.
+   */
   async setTipo(groupId: string, tipo: StreakTipo): Promise<Streak> {
-    const streak = await this.getOrCreate(groupId);
+    await this.getOrCreate(groupId);
 
-    if (streak.tipo === tipo) {
-      return streak;
-    }
+    return this.streakRepository.manager.transaction(async (em) => {
+      const streak = await em.findOneOrFail(Streak, {
+        where: { groupId },
+        lock: { mode: 'pessimistic_write' },
+      });
 
-    streak.tipo = tipo;
-    streak.sequenciaAtual = 0;
-    streak.maiorSequencia = 0;
-    streak.ultimoRegistroEm = null;
-    streak.periodoAtualValido = false;
+      if (streak.tipo === tipo) {
+        return streak;
+      }
 
-    return this.streakRepository.save(streak);
+      streak.tipo = tipo;
+      streak.sequenciaAtual = 0;
+      streak.maiorSequencia = 0;
+      streak.ultimoRegistroEm = null;
+      streak.periodoAtualValido = false;
+
+      return em.save(streak);
+    });
   }
+}
+
+/** Agora, mas nunca antes de `minimo` (relógios ou leituras atrasadas não fazem o tempo recuar). */
+function instanteNaoAnterior(minimo: Date | null): Date {
+  const agora = new Date();
+  return minimo && agora.getTime() < minimo.getTime() ? minimo : agora;
 }
