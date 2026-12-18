@@ -22,7 +22,7 @@ export class StreakController {
   @ApiOperation({ summary: 'Buscar streak do grupo atual' })
   getMyStreak(@CurrentUser() user: AuthenticatedUser) {
     const groupId = this.requireGroupId(user);
-    return this.streakService.getOrCreate(groupId);
+    return this.streakService.getVigente(groupId);
   }
 
   @Patch('tipo')

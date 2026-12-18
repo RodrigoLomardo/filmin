@@ -5,8 +5,23 @@ import { StreakTipo } from '../../common/enums/streak-tipo.enum';
 import { Streak } from './streak.entity';
 import {
   computeStreakUpdate,
+  computeStreakView,
   isValidActivityDay,
 } from './streak.utils';
+
+/** Resposta de GET /streak: estado vigente em São Paulo, calculado na leitura. */
+export interface StreakVigente {
+  id: string | null;
+  groupId: string;
+  tipo: StreakTipo;
+  sequenciaAtual: number;
+  maiorSequencia: number;
+  ultimoRegistroEm: Date | null;
+  periodoAtualValido: boolean;
+  proximaMudancaEm: Date | null;
+  criadoEm: Date | null;
+  atualizadoEm: Date | null;
+}
 
 @Injectable()
 export class StreakService {
@@ -14,6 +29,31 @@ export class StreakService {
     @InjectRepository(Streak)
     private readonly streakRepository: Repository<Streak>,
   ) {}
+
+  /** Leitura sem gravação: não cria nem altera linha no banco. */
+  async getVigente(groupId: string, now: Date = new Date()): Promise<StreakVigente> {
+    const streak = await this.streakRepository.findOne({ where: { groupId } });
+    const tipo = streak?.tipo ?? StreakTipo.DAILY;
+    const view = computeStreakView(
+      tipo,
+      streak?.sequenciaAtual ?? 0,
+      streak?.ultimoRegistroEm ?? null,
+      now,
+    );
+
+    return {
+      id: streak?.id ?? null,
+      groupId,
+      tipo,
+      sequenciaAtual: view.sequenciaAtual,
+      maiorSequencia: streak?.maiorSequencia ?? 0,
+      ultimoRegistroEm: streak?.ultimoRegistroEm ?? null,
+      periodoAtualValido: view.periodoAtualValido,
+      proximaMudancaEm: view.proximaMudancaEm,
+      criadoEm: streak?.criadoEm ?? null,
+      atualizadoEm: streak?.atualizadoEm ?? null,
+    };
+  }
 
   async getOrCreate(groupId: string): Promise<Streak> {
     let streak = await this.streakRepository.findOne({ where: { groupId } });

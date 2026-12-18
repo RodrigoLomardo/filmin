@@ -35,8 +35,10 @@ function streakDe(sequencia: number, ativo = true) {
     tipo: 'daily',
     sequenciaAtual: sequencia,
     maiorSequencia: sequencia,
-    ultimoRegistroEm: new Date(ativo ? agora : agora - 5 * DIA).toISOString(),
+    // apagado = à espera de atividade (período anterior); a API ainda devolve o número salvo
+    ultimoRegistroEm: new Date(ativo ? agora : agora - DIA).toISOString(),
     periodoAtualValido: ativo,
+    proximaMudancaEm: new Date(agora + DIA / 2).toISOString(),
     criadoEm: new Date(agora - 30 * DIA).toISOString(),
     atualizadoEm: new Date(agora).toISOString(),
   };
