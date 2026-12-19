@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Search } from 'lucide-react';
 import { useTmdbSearch } from '@/lib/hooks/use-tmdb-search';
 import { TmdbResultItem } from './tmdb-result-item';
 import type { TmdbResult } from '@/types/tmdb';
@@ -17,7 +17,6 @@ interface TmdbTitleInputProps {
 }
 
 export function TmdbTitleInput({ tipo, value, onChange, onSelect, required }: TmdbTitleInputProps) {
-  const [focused, setFocused] = useState(false);
   const [open, setOpen] = useState(false);
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const justSelectedRef = useRef(false);
@@ -36,10 +35,7 @@ export function TmdbTitleInput({ tipo, value, onChange, onSelect, required }: Tm
     return () => clearTimeout(t);
   }, [value, searchEnabled]);
 
-  useEffect(() => {
-    if (!searchEnabled) return;
-    setOpen(debouncedQuery.trim().length > 2);
-  }, [debouncedQuery, searchEnabled]);
+  const dropdownOpen = open && searchEnabled && debouncedQuery.trim().length > 2;
 
   // Fecha ao clicar fora
   useEffect(() => {
@@ -57,10 +53,9 @@ export function TmdbTitleInput({ tipo, value, onChange, onSelect, required }: Tm
     tipo,
   );
 
-  const floated = focused || value !== '';
-
   function handleChange(v: string) {
     justSelectedRef.current = false;
+    setOpen(true);
     onChange(v);
   }
 
@@ -73,57 +68,34 @@ export function TmdbTitleInput({ tipo, value, onChange, onSelect, required }: Tm
 
   return (
     <div ref={containerRef} className="relative">
-      <div
-        className={`relative rounded-2xl bg-zinc-900 transition-all duration-200 ${
-          focused
-            ? 'ring-2 ring-pink-500'
-            : 'ring-1 ring-zinc-800 hover:ring-zinc-700'
-        }`}
-      >
-        <motion.label
-          animate={{
-            top: floated ? '8px' : '50%',
-            y: floated ? '0%' : '-50%',
-            fontSize: floated ? '10px' : '14px',
-            color: focused
-              ? 'rgb(236 72 153)'
-              : floated
-                ? 'rgb(113 113 122)'
-                : 'rgb(82 82 91)',
-            letterSpacing: floated ? '0.1em' : '0',
-          }}
-          transition={{ duration: 0.18, ease: 'easeOut' }}
-          className="pointer-events-none absolute left-4 z-10 font-semibold uppercase leading-none"
-        >
-          Título
-          {required && <span className="ml-0.5 text-pink-500">*</span>}
-        </motion.label>
+      <p className="mb-1.5 text-sm font-medium text-white">
+        Título
+        {required && <span className="ml-0.5 text-[var(--primary)]">*</span>}
+      </p>
 
-        <div className="flex items-center">
-          <input
-            type="text"
-            value={value}
-            onChange={(e) => handleChange(e.target.value)}
-            onFocus={() => setFocused(true)}
-            onBlur={() => setFocused(false)}
-            required={required}
-            className="w-full rounded-2xl bg-transparent px-4 pb-3.5 pt-7 text-sm text-white outline-none"
-          />
-          {searchEnabled && isFetching && (
-            <Loader2 size={14} className="mr-4 flex-shrink-0 animate-spin text-pink-500" />
-          )}
-        </div>
+      <div className="relative">
+        <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" />
+        <input
+          type="text"
+          value={value}
+          onChange={(e) => handleChange(e.target.value)}
+          required={required}
+          className="w-full rounded-xl border border-[#2c2c30] bg-[#161618] py-3 pl-10 pr-10 text-sm text-white outline-none focus:border-[var(--primary)]"
+        />
+        {searchEnabled && isFetching && (
+          <Loader2 size={14} className="absolute right-3.5 top-1/2 -translate-y-1/2 animate-spin text-[var(--primary)]" />
+        )}
       </div>
 
       {/* Dropdown de sugestões TMDB */}
       <AnimatePresence>
-        {open && searchEnabled && (
+        {dropdownOpen && (
           <motion.div
             initial={{ opacity: 0, y: -6, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: 0.18, ease: 'easeOut' }}
-            className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-2xl bg-zinc-900 shadow-xl ring-1 ring-white/8"
+            className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-xl border border-[#2c2c30] bg-[#161618] shadow-xl max-md:left-auto max-md:right-0 max-md:w-[calc(100vw-2.5rem)]"
           >
             {results.length === 0 && !isFetching && (
               <p className="px-4 py-5 text-center text-sm text-zinc-600">

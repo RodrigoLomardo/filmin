@@ -1,10 +1,9 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { WatchItemTipo } from '@/types/watch-item';
-import { Film, Tv, BookOpen, LayoutGrid } from 'lucide-react';
-import type { ComponentType } from 'react';
 
 type TipoFiltro = WatchItemTipo | 'todos';
 
@@ -13,45 +12,86 @@ type WatchItemsTypeFilterProps = {
   onChange: (value: TipoFiltro) => void;
 };
 
-const options: {
-  label: string;
-  value: TipoFiltro;
-  Icon: ComponentType<{ size?: number; className?: string }>;
-}[] = [
-  { label: 'Todos', value: 'todos', Icon: LayoutGrid },
-  { label: 'Filmes', value: 'filme', Icon: Film },
-  { label: 'Séries', value: 'serie', Icon: Tv },
-  { label: 'Livros', value: 'livro', Icon: BookOpen },
+const options: { label: string; value: TipoFiltro }[] = [
+  { label: 'Todos', value: 'todos' },
+  { label: 'Filmes', value: 'filme' },
+  { label: 'Séries', value: 'serie' },
+  { label: 'Livros', value: 'livro' },
 ];
 
+/** Desktop: abas de texto. Mobile: menu suspenso ("Todos ▾"). */
 export function WatchItemsTypeFilter({ value, onChange }: WatchItemsTypeFilterProps) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const current = options.find((o) => o.value === value) ?? options[0];
+
+  useEffect(() => {
+    function handle(e: MouseEvent) {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    }
+    document.addEventListener('mousedown', handle);
+    return () => document.removeEventListener('mousedown', handle);
+  }, []);
+
   return (
-    <motion.div
-      className="flex gap-1.5"
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, delay: 0.15, ease: 'easeOut' }}
-    >
-      {options.map((option) => {
-        const active = option.value === value;
-        const Icon = option.Icon;
-        return (
-          <button
-            key={option.value}
-            type="button"
-            onClick={() => onChange(option.value)}
-            className={cn(
-              'flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-all duration-200',
-              active
-                ? 'bg-pink-500/12 text-pink-400 ring-1 ring-pink-500/25'
-                : 'text-zinc-600 hover:text-zinc-400',
-            )}
-          >
-            <Icon size={11} />
-            {option.label}
-          </button>
-        );
-      })}
-    </motion.div>
+    <>
+      {/* Desktop */}
+      <div className="hidden items-center gap-7 md:flex">
+        {options.map((option) => {
+          const active = option.value === value;
+          return (
+            <button
+              key={option.value}
+              type="button"
+              onClick={() => onChange(option.value)}
+              className={cn(
+                'relative py-3 text-[15px] font-medium transition-colors',
+                active ? 'text-[var(--primary)]' : 'text-zinc-300 hover:text-white',
+              )}
+            >
+              {option.label}
+              {active && (
+                <span className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-[var(--primary)]" />
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Mobile */}
+      <div ref={ref} className="relative md:hidden">
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          className="flex items-center gap-1.5 text-base font-medium text-white"
+        >
+          {current.label}
+          <ChevronDown size={16} className={cn('transition-transform', open && 'rotate-180')} />
+        </button>
+
+        {open && (
+          <div className="absolute left-0 z-30 mt-2 w-40 overflow-hidden rounded-xl border border-[#2c2c30] bg-[#161618] py-1 shadow-xl">
+            {options.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                onClick={() => {
+                  onChange(option.value);
+                  setOpen(false);
+                }}
+                className={cn(
+                  'block w-full px-3.5 py-2.5 text-left text-sm',
+                  option.value === value
+                    ? 'bg-white/5 text-[var(--primary)]'
+                    : 'text-zinc-300 hover:bg-white/5',
+                )}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </>
   );
 }

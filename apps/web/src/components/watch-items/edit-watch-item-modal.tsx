@@ -6,6 +6,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, Film, Tv, BookOpen, Check, Loader2 } from 'lucide-react';
 import { GalleryType, WatchItem } from '@/types/watch-item';
 import { EditWatchItemForm } from './edit-watch-item-form';
+import { EditWatchItemDesktop } from './edit-watch-item-desktop';
+import { useIsDesktop } from '@/lib/hooks/use-is-desktop';
 
 // ─── Config ───────────────────────────────────────────────────────────────────
 
@@ -18,11 +20,17 @@ type Props = { item: WatchItem | null; gallery?: GalleryType; onClose: () => voi
 
 export function EditWatchItemModal({ item, gallery, onClose }: Props) {
   const [isPending, setIsPending] = useState(false);
+  const isDesktop = useIsDesktop();
 
   useEffect(() => {
+    if (isDesktop) return;
     document.body.style.overflow = item ? 'hidden' : '';
     return () => { document.body.style.overflow = ''; };
-  }, [item]);
+  }, [item, isDesktop]);
+
+  if (isDesktop) {
+    return <EditWatchItemDesktop item={item} gallery={gallery} onClose={onClose} />;
+  }
 
   const Icon = item ? (TIPO_ICON[item.tipo] ?? Film) : Film;
   const tipoLabel = item ? (TIPO_LABEL[item.tipo] ?? '') : '';

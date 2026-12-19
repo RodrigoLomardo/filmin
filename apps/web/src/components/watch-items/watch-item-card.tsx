@@ -5,7 +5,7 @@ import { motion } from 'framer-motion';
 import { Film, Tv, BookOpen, Star, Clock } from 'lucide-react';
 import { GalleryType, WatchItem } from '@/types/watch-item';
 import { EditWatchItemModal } from './edit-watch-item-modal';
-import { useGroupTipo } from '@/lib/hooks/use-group-tipo';
+import { useWatchItemRating } from './use-watch-item-rating';
 import { cn } from '@/lib/utils';
 
 // ─── Config ───────────────────────────────────────────────────────────────────
@@ -31,24 +31,9 @@ type Props = { item: WatchItem; index: number; gallery?: GalleryType };
 
 export function WatchItemCard({ item, index, gallery }: Props) {
   const [editOpen, setEditOpen] = useState(false);
-  const groupTipo = useGroupTipo();
 
   const Icon = TIPO_ICON[item.tipo] ?? Film;
-  const isFilmeOuLivro = item.tipo === 'filme' || item.tipo === 'livro';
-  const isSoloView = gallery === 'solo';
-
-  // Solo: exibe notaDele (ou notaDela se for o único campo preenchido) ou notaGeral
-  // Duo: exibe notaGeral
-  const rating = isFilmeOuLivro
-    ? isSoloView
-      ? (item.notaDele ?? item.notaDela ?? item.notaGeral)
-      : groupTipo === 'duo'
-        ? item.notaGeral
-        : item.notaDele
-    : item.notaGeral;
-
-  // Oculta badge de "Aguardando parceiro" na galeria solo
-  const showAwaitingBadge = !isSoloView && item.ratingStatus === 'awaiting_partner';
+  const { rating, showAwaitingBadge } = useWatchItemRating(item, gallery);
 
   return (
     <>

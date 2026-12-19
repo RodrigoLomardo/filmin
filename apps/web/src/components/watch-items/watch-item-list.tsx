@@ -1,10 +1,16 @@
 'use client';
 
+import { useMemo } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
 import { getWatchItems } from '@/lib/api/watch-items';
+import { useIsDesktop } from '@/lib/hooks/use-is-desktop';
 import { GalleryType, WatchItemStatus, WatchItemTipo } from '@/types/watch-item';
 import { WatchItemCard } from './watch-item-card';
+import { WatchItemPosterCard } from './watch-item-poster-card';
+import { WatchItemListRow } from './watch-item-list-row';
+import { filterAndSort, type AcervoSort } from './acervo-sort';
+import type { AcervoView } from './use-acervo-view';
 import { Film, User } from 'lucide-react';
 
 // ─── Tipos ────────────────────────────────────────────────────────────────────
@@ -14,6 +20,9 @@ type WatchItemsListProps = {
   tipo?: WatchItemTipo | 'todos';
   direction?: number;
   gallery?: GalleryType;
+  view?: AcervoView;
+  sort?: AcervoSort;
+  search?: string;
 };
 
 // ─── Variantes de slide direcional ───────────────────────────────────────────
@@ -64,9 +73,39 @@ function SkeletonCard() {
   );
 }
 
+function SkeletonPoster() {
+  return (
+    <div>
+      <div className="aspect-[2/3] w-full rounded-xl skeleton" />
+      <div className="mt-3 h-4 w-3/4 rounded-full skeleton" />
+      <div className="mt-2 h-3 w-1/3 rounded-full skeleton" />
+    </div>
+  );
+}
+
+function SkeletonRow() {
+  return (
+    <div className="flex gap-4 border-b border-white/10 py-4">
+      <div className="h-[84px] w-14 rounded-lg skeleton" />
+      <div className="flex-1 space-y-2 pt-1">
+        <div className="h-4 w-1/2 rounded-full skeleton" />
+        <div className="h-3 w-1/4 rounded-full skeleton" />
+      </div>
+    </div>
+  );
+}
+
 // ─── Empty state ─────────────────────────────────────────────────────────────
 
-function EmptyState({ direction, gallery }: { direction: number; gallery?: GalleryType }) {
+function EmptyState({
+  direction,
+  gallery,
+  searching,
+}: {
+  direction: number;
+  gallery?: GalleryType;
+  searching: boolean;
+}) {
   const isSolo = gallery === 'solo';
 
   return (
@@ -89,7 +128,7 @@ function EmptyState({ direction, gallery }: { direction: number; gallery?: Galle
           )}
         </div>
         <p className="text-sm text-zinc-600">
-          {isSolo
+          {isSolo && !searching
             ? 'Sua galeria solo está vazia. Adicione itens aqui!'
             : 'Nenhum item encontrado.'}
         </p>
@@ -105,7 +144,11 @@ export function WatchItemsList({
   tipo = 'todos',
   direction = 0,
   gallery,
+  view = 'cards',
+  sort = 'recentes',
+  search = '',
 }: WatchItemsListProps) {
+  const isDesktop = useIsDesktop();
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ['watch-items', status, tipo, gallery],
     queryFn: () =>
@@ -119,16 +162,31 @@ export function WatchItemsList({
       }),
   });
 
+  const items = useMemo(
+    () => filterAndSort(data?.data ?? [], search, sort),
+    [data, search, sort],
+  );
+
+  // Grade de capas no desktop, cards horizontais no mobile, ou lista nos dois
+  const layout = view === 'list' ? 'list' : isDesktop ? 'poster' : 'card';
+
+  const gridClass = {
+    list: 'flex flex-col',
+    poster: 'grid grid-cols-4 gap-x-5 gap-y-8 lg:grid-cols-6',
+    card: 'grid gap-3',
+  }[layout];
+
   if (isLoading) {
+    const Skeleton = { list: SkeletonRow, poster: SkeletonPoster, card: SkeletonCard }[layout];
     return (
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.2 }}
-        className="grid gap-3 md:grid-cols-2 md:gap-4"
+        className={gridClass}
       >
-        {Array.from({ length: 4 }).map((_, i) => (
-          <SkeletonCard key={i} />
+        {Array.from({ length: layout === 'poster' ? 6 : 4 }).map((_, i) => (
+          <Skeleton key={i} />
         ))}
       </motion.div>
     );
@@ -138,25 +196,31 @@ export function WatchItemsList({
     return <p className="text-sm text-red-400">Erro: {error.message}</p>;
   }
 
-  if (!data?.data.length) {
-    return <EmptyState direction={direction} gallery={gallery} />;
+  if (!items.length) {
+    return <EmptyState direction={direction} gallery={gallery} searching={search.trim() !== ''} />;
   }
 
   return (
     <AnimatePresence custom={direction} mode="popLayout">
       <motion.div
-        key={`${status}-${tipo}-${gallery}`}
+        key={`${status}-${tipo}-${gallery}-${layout}`}
         custom={direction}
         variants={slideVariants}
         initial="enter"
         animate="center"
         exit="exit"
-        className="grid gap-3 md:grid-cols-2 md:gap-4"
+        className={gridClass}
         style={{ willChange: 'transform, opacity' }}
       >
-        {data.data.map((item, index) => (
-          <WatchItemCard key={item.id} item={item} index={index} gallery={gallery} />
-        ))}
+        {items.map((item, index) => {
+          if (layout === 'list') {
+            return <WatchItemListRow key={item.id} item={item} index={index} gallery={gallery} />;
+          }
+          if (layout === 'poster') {
+            return <WatchItemPosterCard key={item.id} item={item} index={index} gallery={gallery} />;
+          }
+          return <WatchItemCard key={item.id} item={item} index={index} gallery={gallery} />;
+        })}
       </motion.div>
     </AnimatePresence>
   );
