@@ -1,10 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useEffect, useState } from 'react';
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { getStreak, setStreakTipo } from '@/lib/api/streak';
 import type { StreakTipo } from '@/types/streak';
 
 // setTimeout aceita no máximo ~24,8 dias (2^31 - 1 ms); períodos mais longos são agendados em etapas.
 const MAX_ETAPA_MS = 2_000_000_000;
+
+// Último `proximaMudancaEm` já relido, por cache de consultas: sobrevive a remontar a tela (navegar e voltar).
+const ultimaReleitura = new WeakMap<QueryClient, string>();
 
 /**
  * Sequência do foguinho. A tela não calcula calendário: a API informa `proximaMudancaEm`
@@ -22,7 +25,7 @@ export function useStreak() {
     refetchOnWindowFocus: false,
   });
   const [, redesenhar] = useState(0);
-  const releituraPara = useRef<string | null>(null);
+  const queryClient = useQueryClient();
   const { refetch } = query;
   const proximaMudancaEm = query.data?.proximaMudancaEm ?? null;
 
@@ -39,8 +42,8 @@ export function useStreak() {
         return;
       }
       redesenhar((n) => n + 1); // a chama apaga já no instante da virada
-      if (releituraPara.current !== proximaMudancaEm) {
-        releituraPara.current = proximaMudancaEm;
+      if (ultimaReleitura.get(queryClient) !== proximaMudancaEm) {
+        ultimaReleitura.set(queryClient, proximaMudancaEm);
         void refetch();
       }
     };
@@ -54,7 +57,7 @@ export function useStreak() {
       clearTimeout(timer);
       document.removeEventListener('visibilitychange', aoVoltarParaATela);
     };
-  }, [proximaMudancaEm, refetch]);
+  }, [proximaMudancaEm, refetch, queryClient]);
 
   return query;
 }
