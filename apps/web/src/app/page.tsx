@@ -99,7 +99,7 @@ export default function HomePage() {
       />
 
       <motion.main
-        className="mx-auto flex min-h-screen w-full max-w-3xl flex-col gap-5 px-4 pt-10 pb-28 md:pt-8 md:pb-12"
+        className="mx-auto flex min-h-screen w-full max-w-3xl flex-col gap-5 px-4 pt-6 pb-28 md:max-w-[1240px] md:gap-6 md:px-8 md:pt-6 md:pb-12"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.4, ease: 'easeOut' }}
@@ -134,6 +134,7 @@ export default function HomePage() {
                 in
               </motion.span>
             </div>
+
 
             {/* Animated rule */}
             <motion.div

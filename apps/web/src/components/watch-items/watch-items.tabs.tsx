@@ -16,13 +16,12 @@ const tabs: { label: string; value: WatchItemStatus }[] = [
   { label: 'Drops', value: 'abandonado' },
 ];
 
+/** Abas de status com sublinhado rosa na aba ativa. */
 export function WatchItemsTabs({ value, onChange }: WatchItemsTabsProps) {
   return (
-    <motion.div
-      className="flex w-full gap-1 rounded-2xl bg-zinc-900/80 p-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, delay: 0.1, ease: 'easeOut' }}
+    <div
+      role="tablist"
+      className="flex w-full justify-between border-b border-white/10 [-ms-overflow-style:none] [scrollbar-width:none] md:justify-start md:gap-10 [&::-webkit-scrollbar]:hidden"
     >
       {tabs.map((tab) => {
         const active = tab.value === value;
@@ -30,27 +29,25 @@ export function WatchItemsTabs({ value, onChange }: WatchItemsTabsProps) {
           <button
             key={tab.value}
             type="button"
+            role="tab"
+            aria-selected={active}
             onClick={() => onChange(tab.value)}
-            className="relative min-w-[68px] flex-1 whitespace-nowrap rounded-xl px-3 py-2 text-sm font-medium"
+            className={cn(
+              'relative whitespace-nowrap py-3 text-base font-medium transition-colors',
+              active ? 'text-white' : 'text-zinc-400 hover:text-zinc-200',
+            )}
           >
+            {tab.label}
             {active && (
               <motion.span
                 layoutId="status-tab-indicator"
-                className="absolute inset-0 rounded-xl bg-pink-500 shadow-[0_0_14px_rgba(255,46,166,0.45)]"
+                className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-[var(--primary)]"
                 transition={{ type: 'spring', stiffness: 420, damping: 32 }}
               />
             )}
-            <span
-              className={cn(
-                'relative z-10 transition-colors duration-200',
-                active ? 'text-white' : 'text-zinc-500',
-              )}
-            >
-              {tab.label}
-            </span>
           </button>
         );
       })}
-    </motion.div>
+    </div>
   );
 }
