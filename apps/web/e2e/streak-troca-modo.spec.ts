@@ -50,7 +50,7 @@ async function simular(tipo: Tipo, sequencia: number) {
     r.fulfill({
       json: {
         id: 's1', groupId: 'g1', tipo, sequenciaAtual: sequencia, maiorSequencia: sequencia,
-        ultimoRegistroEm: agora, periodoAtualValido: true, criadoEm: agora, atualizadoEm: agora,
+        ultimoRegistroEm: agora, periodoAtualValido: true, proximaMudancaEm: new Date(Date.now() + 3_600_000).toISOString(), criadoEm: agora, atualizadoEm: agora,
       },
     }),
   );

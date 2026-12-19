@@ -326,7 +326,7 @@ export default function ProfilePage() {
             <div className="flex shrink-0 items-center gap-0.5">
               <StreakFire
                 sequencia={profile.streakSequencia}
-                isActive={profile.streakSequencia > 0}
+                isActive={profile.streakAceso}
                 size={26}
               />
               {/* top: alinha o algarismo ao centro da chama visível (e não ao centro da caixa) */}

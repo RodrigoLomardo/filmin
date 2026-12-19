@@ -85,7 +85,7 @@ describe('sair da dupla e a sequência', () => {
 
   const streaks = () => ctx.db.getRepository('Streak');
   const seed = (groupId: string, maiorSequencia: number) =>
-    streaks().save({ groupId, tipo: 'daily', sequenciaAtual: maiorSequencia, maiorSequencia });
+    streaks().save({ groupId, tipo: 'daily', sequenciaAtual: maiorSequencia, maiorSequencia, ultimoRegistroEm: new Date() });
   const leave = () => api(ctx, ana).post('/groups/leave-duo');
 
   beforeEach(async () => {
