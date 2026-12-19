@@ -29,6 +29,7 @@ export type PublicProfile = {
   groupTipo: 'solo' | 'duo' | null;
   duoPartner: DuoPartner | null;
   streakSequencia: number;
+  streakAceso: boolean;
   stats: {
     filmes: number;
     series: number;

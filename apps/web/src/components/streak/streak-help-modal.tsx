@@ -75,6 +75,8 @@ function Step({ index, status, title, desc }: StepProps) {
   );
 }
 
+const AVISO_FUSO = 'A virada acontece à meia-noite, no horário de São Paulo, onde quer que você esteja.';
+
 // ─── Conteúdo por tipo ────────────────────────────────────────────────────────
 
 const CONTENT: Record<StreakTipo, { meta: string; passos: StepProps[] }> = {
@@ -130,6 +132,7 @@ function TabContent({ tipo }: { tipo: StreakTipo }) {
       >
         <p className="text-[10px] font-semibold uppercase tracking-widest text-zinc-500">Meta</p>
         <p className="mt-0.5 text-sm font-medium text-white">{meta}</p>
+        <p data-fuso-virada className="mt-1.5 text-xs leading-relaxed text-zinc-500">{AVISO_FUSO}</p>
       </motion.div>
 
       {/* Steps */}

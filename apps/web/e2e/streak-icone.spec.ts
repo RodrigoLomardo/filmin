@@ -35,8 +35,10 @@ function streakDe(sequencia: number, ativo = true) {
     tipo: 'daily',
     sequenciaAtual: sequencia,
     maiorSequencia: sequencia,
-    ultimoRegistroEm: new Date(ativo ? agora : agora - 5 * DIA).toISOString(),
+    // apagado = à espera de atividade (período anterior); a API ainda devolve o número salvo
+    ultimoRegistroEm: new Date(ativo ? agora : agora - DIA).toISOString(),
     periodoAtualValido: ativo,
+    proximaMudancaEm: new Date(agora + DIA / 2).toISOString(),
     criadoEm: new Date(agora - 30 * DIA).toISOString(),
     atualizadoEm: new Date(agora).toISOString(),
   };
@@ -221,7 +223,7 @@ test('perfil de outra pessoa: ícone novo, sem emoji', async () => {
     rota.fulfill({
       json: {
         id: 'p1', firstName: 'Pessoa', lastName: 'Teste', isPrivate: false, groupTipo: 'solo', duoPartner: null,
-        streakSequencia: 12, stats: { filmes: 1, series: 2, livros: 3 }, viewersCount: 0, recentWatched: [],
+        streakSequencia: 12, streakAceso: true, stats: { filmes: 1, series: 2, livros: 3 }, viewersCount: 0, recentWatched: [],
       },
     }),
   );

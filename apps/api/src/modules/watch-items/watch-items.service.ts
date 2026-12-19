@@ -102,7 +102,7 @@ export class WatchItemsService {
     });
 
     const saved = await this.watchItemRepository.save(watchItem);
-    void this.streakService.registerActivity(groupId);
+    await this.streakService.registerActivitySafely(groupId);
     return saved;
   }
 
@@ -234,7 +234,7 @@ export class WatchItemsService {
     watchItem.lastRatingAt = new Date();
 
     const saved = await this.watchItemRepository.save(watchItem);
-    void this.streakService.registerActivity(groupId);
+    await this.streakService.registerActivitySafely(groupId);
     return saved;
   }
 
@@ -375,7 +375,7 @@ export class WatchItemsService {
     }
 
     const updated = await this.watchItemRepository.save(watchItem);
-    void this.streakService.registerActivity(watchItem.groupId);
+    await this.streakService.registerActivitySafely(watchItem.groupId);
     return updated;
   }
 
