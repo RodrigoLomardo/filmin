@@ -1,5 +1,6 @@
 'use client';
 
+import { useAtualizarStreak } from '@/lib/hooks/use-streak';
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { Variants } from 'framer-motion';
@@ -204,6 +205,7 @@ function NoteCounter({
 
 export function EditWatchItemForm({ item, gallery, onSuccess, onPendingChange }: Props) {
   const queryClient = useQueryClient();
+  const atualizarStreak = useAtualizarStreak();
   const groupTipo = useGroupTipo();
   const triggerAchievementCheck = useAchievementCheck();
   // Solo quando gallery é 'solo' OU usuário não é duo
@@ -281,6 +283,7 @@ export function EditWatchItemForm({ item, gallery, onSuccess, onPendingChange }:
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['watch-items'] });
+      void atualizarStreak();
       void triggerAchievementCheck();
       onSuccess();
     },

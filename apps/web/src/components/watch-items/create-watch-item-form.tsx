@@ -1,5 +1,6 @@
 'use client';
 
+import { useAtualizarStreak } from '@/lib/hooks/use-streak';
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -350,6 +351,7 @@ function PosterInput({
 export function CreateWatchItemForm() {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const atualizarStreak = useAtualizarStreak();
   const triggerAchievementCheck = useAchievementCheck();
   const { isDuo, hasSoloGallery } = useGroup();
   const [gallery, setGallery] = useState<GalleryType>('duo');
@@ -400,6 +402,7 @@ export function CreateWatchItemForm() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['watch-items'] });
+      void atualizarStreak();
       setErrorMessage('');
       void triggerAchievementCheck();
       router.push('/');

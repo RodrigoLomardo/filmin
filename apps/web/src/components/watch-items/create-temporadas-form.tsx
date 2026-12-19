@@ -1,5 +1,6 @@
 'use client';
 
+import { useAtualizarStreak } from '@/lib/hooks/use-streak';
 import { FormEvent, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -20,6 +21,7 @@ type CreateTemporadasFormProps = {
 
 export function CreateTemporadasForm({ watchItemId }: CreateTemporadasFormProps) {
   const queryClient = useQueryClient();
+  const atualizarStreak = useAtualizarStreak();
 
   const [temporadas, setTemporadas] = useState<TemporadaInput[]>([
     { numero: '1', notaDele: '', notaDela: '' },
@@ -41,6 +43,7 @@ export function CreateTemporadasForm({ watchItemId }: CreateTemporadasFormProps)
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['watch-items'] });
+      void atualizarStreak();
       setSuccessMessage('Temporadas cadastradas com sucesso.');
       setErrorMessage('');
     },

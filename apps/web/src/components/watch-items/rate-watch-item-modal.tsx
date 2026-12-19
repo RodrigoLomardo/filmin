@@ -1,5 +1,6 @@
 'use client';
 
+import { useAtualizarStreak } from '@/lib/hooks/use-streak';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Film, Tv, BookOpen, Star, Loader2 } from 'lucide-react';
@@ -20,6 +21,7 @@ export function RateWatchItemModal({ item, onClose }: Props) {
   const [nota, setNota] = useState('');
   const [error, setError] = useState<string | null>(null);
   const queryClient = useQueryClient();
+  const atualizarStreak = useAtualizarStreak();
   const triggerAchievementCheck = useAchievementCheck();
 
   const Icon = item ? (TIPO_ICON[item.tipo] ?? Film) : Film;
@@ -28,6 +30,7 @@ export function RateWatchItemModal({ item, onClose }: Props) {
     mutationFn: (value: number) => rateWatchItem(item!.id, value),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['watch-items'] });
+      void atualizarStreak();
       void triggerAchievementCheck();
       onClose();
     },
