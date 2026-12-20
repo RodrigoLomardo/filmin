@@ -228,9 +228,11 @@ test('criar item (a tela volta para a home): o foguinho é relido uma vez', asyn
   marcar();
 
   // navegação dentro do app: o cache da sequência continua valendo (dentro de 30 s)
-  await page.getByRole('button', { name: 'Abrir menu' }).click();
-  await page.locator('a[href="/cadastro"]').click();
+  const novo = page.locator('a[href="/cadastro"]:visible');
+  if (!(await novo.count())) await page.getByRole('button', { name: 'Abrir menu' }).click(); // celular: botão do menu
+  await novo.first().click();
   await page.locator('form#watch-item-form input[required]').first().fill('Filme de teste');
+  await page.getByRole('button', { name: 'Selecionar gêneros' }).click();
   await page.getByRole('button', { name: 'Drama' }).click();
   virar();
   await page.getByRole('button', { name: 'Salvar no acervo' }).click();
