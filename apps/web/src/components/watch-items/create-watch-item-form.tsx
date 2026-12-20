@@ -3,6 +3,7 @@
 import { FormEvent, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
+import { useAtualizarStreak } from '@/lib/hooks/use-streak';
 import { useAchievementCheck } from '@/lib/achievement-context';
 import { getGeneros } from '@/lib/api/generos';
 import { createWatchItem } from '@/lib/api/watch-items';
@@ -17,6 +18,7 @@ import { CreateWatchItemView } from './create-watch-item-view';
 export function CreateWatchItemForm() {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const atualizarStreak = useAtualizarStreak();
   const triggerAchievementCheck = useAchievementCheck();
   const { isDuo, hasSoloGallery } = useGroup();
   const [gallery, setGallery] = useState<GalleryType>('duo');
@@ -64,6 +66,7 @@ export function CreateWatchItemForm() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['watch-items'] });
+      void atualizarStreak();
       setErrorMessage('');
       void triggerAchievementCheck();
       router.push('/');

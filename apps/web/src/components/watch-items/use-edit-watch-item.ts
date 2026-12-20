@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useAtualizarStreak } from '@/lib/hooks/use-streak';
 import { useAchievementCheck } from '@/lib/achievement-context';
 import { getGeneros } from '@/lib/api/generos';
 import { updateWatchItem } from '@/lib/api/watch-items';
@@ -19,6 +20,7 @@ type Params = {
 /** Estado e regras de salvar do formulário de edição (usado no mobile e no desktop). */
 export function useEditWatchItem({ item, gallery, onSuccess, onPendingChange }: Params) {
   const queryClient = useQueryClient();
+  const atualizarStreak = useAtualizarStreak();
   const groupTipo = useGroupTipo();
   const triggerAchievementCheck = useAchievementCheck();
   // Solo quando gallery é 'solo' OU usuário não é duo
@@ -96,6 +98,7 @@ export function useEditWatchItem({ item, gallery, onSuccess, onPendingChange }: 
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['watch-items'] });
+      void atualizarStreak();
       void triggerAchievementCheck();
       onSuccess();
     },

@@ -1,5 +1,6 @@
 'use client';
 
+import { useAtualizarStreak } from '@/lib/hooks/use-streak';
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Star, X, Clock, Film, Tv, BookOpen, Loader2 } from 'lucide-react';
@@ -61,6 +62,7 @@ export function PendingRatingNotificationModal({
   const [nota, setNota] = useState('');
   const [error, setError] = useState<string | null>(null);
   const queryClient = useQueryClient();
+  const atualizarStreak = useAtualizarStreak();
 
   // Reset when items or open state changes
   useEffect(() => {
@@ -77,6 +79,7 @@ export function PendingRatingNotificationModal({
     mutationFn: (value: number) => rateWatchItem(currentItem.id, value),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['watch-items'] });
+      void atualizarStreak();
       if (index < items.length - 1) {
         setIndex((i) => i + 1);
         setNota('');
